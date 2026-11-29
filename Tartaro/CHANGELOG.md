@@ -1,5 +1,9 @@
 # Cambios
 
+## 0.2.3
+
+Permisos permite definir llamados diarios por personaje de cada rango. El cupo se renueva a medianoche del servidor. Cero conserva el uso sin límite diario.
+
 ## 0.2.2
 
 Nueva numeración para el paquete de CurseForge. Conserva las funciones y correcciones de la versión 0.2.1.

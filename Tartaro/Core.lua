@@ -296,7 +296,7 @@ A.editorMessageFits = A.traceCallback("Core.lua:285:A.editorMessageFits", functi
 end)
 
 local historyDays = 30 * 86400
-local addonActions = {Q = true, H = true, V = true, P = true, X = true, R = true, N = true, D = true, E = true, S = true, K = true,
+local addonActions = {Q = true, H = true, V = true, P = true, X = true, CL = true, R = true, N = true, D = true, E = true, S = true, K = true,
     F = true, FQ = true, FM = true, FR = true, HP = true, CTA = true,
     CTX = true, CTJ = true, GR = true, OR = true, OF = true, OC = true, AQ = true,
     GJ = true, GA = true, DQ = true, DN = true, DC = true, RP = true, OX = true}
@@ -319,6 +319,36 @@ A.addonPresence = A.traceCallback("Core.addonPresence", function(member, confirm
     return lastSeen ~= nil and "historical" or "undetected", lastSeen
 end)
 
+function A.canEditCallLimit(member)
+    return A.db and member and (member.rank == 0 or member.rank == 1)
+end
+
+function A.callLimit(member)
+    local limits = A.db and A.db.callLimits
+    local entry = limits and member and limits[member.rank]
+    return entry and entry.name == member.rankName and entry.limit or 0
+end
+
+local function validLimit(limit)
+    return type(limit) == "number" and limit >= 0 and limit <= 999 and limit % 1 == 0
+end
+
+local function limitPacket(order, entry)
+    return {"CL", entry.rev, order, entry.name, entry.limit, entry.editor}
+end
+
+function A.setCallLimit(order, limit)
+    if not A.canEditCallLimit(A.me) or not validLimit(limit) then return end
+    local name = A.ranks[order]
+    if not name or not A.can({rank=order, rankName=name}, "call") then return end
+    local entry = {rev=revision(), editor=A.self, name=name, limit=limit}
+    if not A.send(unpack(limitPacket(order, entry))) then return end
+    A.db.callLimits = A.db.callLimits or {}
+    A.db.callLimits[order] = entry
+    A.invalidate("permissions")
+    return true
+end
+
 local grantPacket; grantPacket = A.traceCallback("Core.lua:322:grantPacket", function(order, grant)
     return {"R", grant.rev, order, grant.notice and 1 or 0, grant.event and 1 or 0, grant.name,
         grant.call and 1 or 0, grant.editor or "", grant.group ~= false and 1 or 0}
@@ -332,6 +362,11 @@ local replay; replay = A.traceCallback("Core.lua:327:replay", function()
     A.shareHonor()
     A.replayActivities()
     local packets = {}
+    if A.canEditCallLimit(A.me) then
+        for order, entry in pairs(A.db.callLimits or {}) do
+            if validRevision(entry.rev) then packets[#packets + 1] = limitPacket(order, entry) end
+        end
+    end
     if A.canManagePermissions(A.me) then
         for order, grant in pairs(A.db.grants) do
             if validRevision(grant.rev) then packets[#packets + 1] = grantPacket(order, grant) end
@@ -451,6 +486,19 @@ local receive; receive = A.traceCallback("Core.lua:397:receive", function(messag
     elseif action == "X" then
         A.positions[author] = nil
         A.invalidateMap()
+        return
+    elseif action == "CL" then
+        local order, limit = tonumber(b), tonumber(d)
+        if not A.canEditCallLimit(member) or not validRev or not validLimit(limit)
+            or not order or order < 0 or order >= 10 or order % 1 ~= 0
+            or not c or c == "" or not e or e == "" then return end
+        local limits = A.db.callLimits or {}
+        if newer(limits[order], rev, e, "editor") then
+            limits[order] = {rev=rev, editor=e, name=c, limit=limit}
+            A.db.callLimits = limits
+            observeRevision(rev)
+            A.invalidate("permissions")
+        end
         return
     elseif action == "R" and A.canManagePermissions(member) and validRev then
         local order = tonumber(b)

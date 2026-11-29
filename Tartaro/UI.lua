@@ -1408,10 +1408,11 @@ end)
 local permissions; permissions = A.traceCallback("UI.lua:1408:permissions", function()
     if not A.canManagePermissions(A.me) then return end
     line("Permisos por rango", accent)
+    line("Cupo diario por personaje. Solo el líder y los sublíderes pueden cambiarlo.")
     line("Crear eventos no permite editar eventos ajenos. Solo el creador, el líder y los sublíderes pueden editarlos.")
     local orders = {}
     for order in pairs(A.ranks) do
-        if order > 0 then orders[#orders + 1] = order end
+        orders[#orders + 1] = order
     end
     table.sort(orders)
     if #orders == 0 then
@@ -1421,10 +1422,45 @@ local permissions; permissions = A.traceCallback("UI.lua:1408:permissions", func
     for _, order in ipairs(orders) do
         local index = order
         local member = {rank = index, rankName = A.ranks[index]}
-        line(member.rankName, accent)
+        local rankRow = line(member.rankName, accent)
+        if A.can(member, "call") then
+            if not A.canEditCallLimit(A.me) then
+                local limit = A.callLimit(member)
+                rankRow.label:SetText(member.rankName .. " · " .. (limit == 0 and "Sin límite diario" or limit .. " por día"))
+            else
+                if not rankRow.limitInput then
+                    local input = CreateFrame("EditBox", nil, rankRow, "InputBoxTemplate")
+                    input:SetSize(46, 19)
+                    input:SetAutoFocus(false)
+                    input:SetNumeric(true)
+                    input:SetMaxLetters(3)
+                    input:SetPoint("RIGHT", -10, 0)
+                    rankRow.limitInput = components.Attach(rankRow, input)
+                    local caption = rankRow:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+                    caption:SetPoint("RIGHT", input, "LEFT", -10, 0)
+                    caption:SetText("Por día (0 = sin límite, Enter)")
+                    rankRow.limitCaption = components.Attach(rankRow, caption)
+                end
+                rankRow.label:SetWidth(math.max(40, rankRow:GetWidth() - 190))
+                local input = rankRow.limitInput
+                input:SetText(tostring(A.callLimit(member)))
+                local db = A.db
+                input:SetScript("OnEnterPressed", function(self)
+                    local limit = tonumber(self:GetText())
+                    if db == A.db and A.ranks[index] == member.rankName and limit then
+                        if not A.setCallLimit(index, limit) then print("Tártaro: No se pudo guardar el cupo.") end
+                    end
+                    self:ClearFocus()
+                    A.refresh()
+                end)
+                input:SetScript("OnEscapePressed", function(self) self:ClearFocus(); A.refresh() end)
+                input:Show()
+                rankRow.limitCaption:Show()
+            end
+        end
         local labels = {notice = "Publicar avisos", event = "Crear eventos",
             call = "Lanzar llamados a las armas", group = "Publicar búsquedas de grupo"}
-        for _, permission in ipairs({"notice", "event", "call", "group"}) do
+        for _, permission in ipairs(index == 0 and {} or {"notice", "event", "call", "group"}) do
             local field = permission
             check(labels[field], A.can(member, field), A.traceCallback("UI.lua:1429:callback", function(enabled)
                 A.setGrant(index, field, enabled)

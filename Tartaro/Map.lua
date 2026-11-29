@@ -68,10 +68,26 @@ end)
 
 local callLifetime, callCooldown = 300, 30
 
+local function callDay()
+    local calendar = C_DateAndTime and C_DateAndTime.GetCurrentCalendarTime and C_DateAndTime.GetCurrentCalendarTime()
+    if calendar and calendar.year and calendar.month and calendar.monthDay then
+        return calendar.year * 10000 + calendar.month * 100 + calendar.monthDay
+    end
+end
+
 local callRestriction; callRestriction = A.traceCallback("Map.lua:121:callRestriction", function()
     if UnitIsGhost("player") then return "No podés lanzar el llamado como fantasma." end
     if IsInInstance() then return "El llamado solo se puede lanzar en PvP de mundo, fuera de instancias." end
     if not A.can(A.me, "call") then return "Tu rango no puede lanzar llamados." end
+    local limit = A.callLimit(A.me)
+    if limit > 0 then
+        local today = callDay()
+        if not today then return "Esperando la fecha del servidor." end
+        local used = A.db.callUsage and A.db.callUsage[A.self]
+        if used and used.day == today and used.count >= limit then
+            return "Agotaste tus " .. limit .. " llamados de hoy. El cupo se renueva a medianoche del servidor."
+        end
+    end
 end)
 
 A.prepareCall = A.traceCallback("Map.lua:126:A.prepareCall", function()
@@ -136,6 +152,12 @@ A.sendCall = A.traceCallback("Map.lua:183:A.sendCall", function(position)
     if now - last < callCooldown then return nil, "Esperá 30 segundos entre llamados." end
     if not A.send("CTA", now, position.mapID, wireCoordinate(position.x), wireCoordinate(position.y)) then
         return nil, "No se pudo enviar el llamado. Volvé a intentar."
+    end
+    local today = callDay()
+    if today then
+        A.db.callUsage = A.db.callUsage or {}
+        local used = A.db.callUsage[A.self]
+        A.db.callUsage[A.self] = {day=today, count=1 + (used and used.day == today and used.count or 0)}
     end
     A.receiveCall(A.me, now, position.mapID, position.x, position.y)
     return true
