@@ -218,3 +218,11 @@ Los popups de mensaje del día y eventos no aparecen en combate ni dentro de maz
 El chat local imprime una línea por evento del día actual en cada carga o /reload, también si el evento se recibe después por sincronización. Cada ID se imprime una sola vez por día durante esa ejecución; no se publica en el chat de hermandad y no se imprime en combate, mazmorra, banda, BG o arena. Al salir se informa de los eventos del día que aún no se habían listado. Esta salida local no reinicia los registros persistentes de popups.
 
 Criterios pendientes: repetir /reload y reconectar sin duplicar popups; cambiar contenido y día; entrar/salir de combate con hideWindowsInCombat activado y desactivado; entrar/salir de mazmorra/banda/BG/arena dentro y fuera de la ventana; revisar dos o más tarjetas, scroll solo lateral, foco de la segunda y botones correspondientes a cada evento. No se ha validado en Forever mediante esta revisión estática.
+
+## 0.2.4
+
+- Tártaro celebra los niveles 40, 50 y 60 con un cartel personalizado y sonido. Probá los carteles con /tartaro40, /tartaro50 y /tartaro60. La prueba es local y ya no muestra texto debajo del cartel.
+- En Profesiones, Mayús + clic izquierdo inserta enlaces de recetas, objetos y materiales en el chat. Gracias a Walter Núñez por esta mejora.
+- Copiá mensajes de la pestaña activa con el botón Copiar o /copiarchat.
+- Cada muerte puede reproducir uno de tres audios. En Opciones podés elegir uno fijo o aleatorio, probarlo y ajustar el volumen. Con volumen cero queda silenciado.
+- Usá /tartarobloqueo para consultar el último bloqueo de interfaz registrado.

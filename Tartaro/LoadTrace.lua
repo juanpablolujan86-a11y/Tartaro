@@ -1,4 +1,46 @@
 local addon, A = ...
+-- Record only the protected function reported by the client, never chat or arguments.
+do
+    local monitor = CreateFrame("Frame")
+    local last
+    local function report(entry)
+        print("Tártaro | " .. entry.time .. " | " .. entry.event .. " | " ..
+            entry.action .. " | " .. entry.state)
+        if entry.step then print("Tártaro: " .. entry.step) end
+    end
+    monitor:SetScript("OnEvent", function(_, event, owner, action)
+        if event=="PLAYER_LOGIN" then
+            if last and TartaroDB then TartaroDB.lastBlockedAction=last end
+            return
+        end
+        if owner ~= addon then return end
+        last = {
+            stack = debugstack and debugstack(2,12,0) or nil,
+            time = date("%d/%m %H:%M:%S"),
+            event = event,
+            action = type(action) == "string" and action or "Función no informada",
+            state = InCombatLockdown() and "En combate" or "Fuera de combate"
+        }
+        if TartaroDB then TartaroDB.lastBlockedAction = last end
+        report(last)
+    end)
+    monitor:RegisterEvent("PLAYER_LOGIN")
+    local blocked = pcall(monitor.RegisterEvent, monitor, "ADDON_ACTION_BLOCKED")
+    local forbidden = pcall(monitor.RegisterEvent, monitor, "ADDON_ACTION_FORBIDDEN")
+    SLASH_TARTAROBLOCK1 = "/tartarobloqueo"
+    SlashCmdList.TARTAROBLOCK = function()
+        print("Tártaro | Sonido de muerte: " .. (A.deathLogStatus or "Sin iniciar"))
+        local entry = last or (TartaroDB and TartaroDB.lastBlockedAction)
+        if entry then
+            if not last then print("Último bloqueo guardado de una sesión anterior:") end
+            report(entry)
+            if entry.stack then print(entry.stack) end
+        else print("Tártaro: todavía no se registraron bloqueos.") end
+        if not blocked or not forbidden then
+            print("Tártaro: este cliente no admite todos los avisos de bloqueo.")
+        end
+    end
+end
 local expected = {"Core.lua", "Replication.lua", "Map.lua", "Professions.lua", "RecipeCatalog.lua",
     "Honor.lua", "Roles.lua", "Activities.lua", "GroupFinder.lua", "GroupAttendance.lua", "Orders.lua",
     "Donations.lua", "Cleanup.lua", "Audio.lua", "Version.lua", "UIComponents.lua", "Calendar.lua", "UI.lua"}

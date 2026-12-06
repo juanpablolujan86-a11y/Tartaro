@@ -10,6 +10,7 @@ La licencia del código es **Todos los derechos reservados**, elegida por el pro
 | MapDot.tga | Aro de hermandad del mapa y minimapa | Dibujado para Tártaro |
 | CallToArms.mp3 y variantes 20/40/60/80 | Alerta predeterminada | Procedencia y autorización pendientes |
 | CallNature.mp3 y variantes 20/40/60/80 | Alerta opcional Nature | Procedencia y autorización pendientes |
+| Level60.mp3 y variantes 20/40/60/80 | Celebración de nivel 60 | Archivo ffxiv_level_up_DFe3J9y.mp3 aportado por el usuario; derechos de redistribución sin confirmar |
 
 Antes de distribuir mediante CurseForge se deben documentar la fuente, el autor o titular y el permiso aplicable a cada recurso. Los nombres de archivos de origen aportados durante el desarrollo no constituyen por sí solos una autorización. No se ha sustituido ni retirado ningún recurso por esta revisión.
 

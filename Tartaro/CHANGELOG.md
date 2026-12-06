@@ -1,5 +1,13 @@
 # Cambios
 
+## 0.2.4
+
+- Tártaro celebra los niveles 40, 50 y 60 con un cartel personalizado y sonido. Probá los carteles con /tartaro40, /tartaro50 y /tartaro60. La prueba es local y ya no muestra texto debajo del cartel.
+- En Profesiones, Mayús + clic izquierdo inserta enlaces de recetas, objetos y materiales en el chat. Gracias a Walter Núñez por esta mejora.
+- Copiá mensajes de la pestaña activa con el botón Copiar o /copiarchat.
+- Cada muerte puede reproducir uno de tres audios. En Opciones podés elegir uno fijo o aleatorio, probarlo y ajustar el volumen. Con volumen cero queda silenciado.
+- Usá /tartarobloqueo para consultar el último bloqueo de interfaz registrado.
+
 ## 0.2.3
 
 Permisos permite definir llamados diarios por personaje de cada rango. El cupo se renueva a medianoche del servidor. Cero conserva el uso sin límite diario.
