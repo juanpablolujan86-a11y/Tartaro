@@ -1,5 +1,14 @@
 # Cambios
 
+## 0.2.7
+
+### Posición del cartel de subida de nivel
+
+- En Opciones, pulsá **Mover cartel**, arrastrá la vista previa y elegí **Listo**.
+- La posición se guarda para las celebraciones de nivel 40, 50 y 60 y se conserva entre sesiones.
+- El botón **Posición original** permite recuperar la ubicación inicial sin cambiar los demás ajustes.
+- Durante las celebraciones, el cartel deja pasar los clics a los elementos de la interfaz que estén debajo.
+
 ## 0.2.6
 
 Se corrigió Mayús + clic izquierdo en Profesiones. La función anunciada anteriormente faltaba en la versión publicada.

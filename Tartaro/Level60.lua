@@ -4,7 +4,7 @@ if A.traceLoad then A.traceLoad("module.begin", "Level60.lua") end
 local prefix = "TARTARO60"
 local milestones = {[40]=true,[50]=true,[60]=true}
 local pending, queue = {}, {}
-local banner, soundHandle
+local banner, soundHandle, editor
 local classes = {WARRIOR="Guerrero", PALADIN="Paladín", HUNTER="Cazador", ROGUE="Pícaro",
     PRIEST="Sacerdote", SHAMAN="Chamán", MAGE="Mago", WARLOCK="Brujo", DRUID="Druida",
     DEATHKNIGHT="Caballero de la Muerte", MONK="Monje", DEMONHUNTER="Cazador de demonios", EVOKER="Evocador"}
@@ -20,11 +20,29 @@ local function stopSound()
     soundHandle = nil
 end
 
+local function travel(f)
+    local scale=UIParent:GetEffectiveScale()/f:GetEffectiveScale()
+    return math.max(0,UIParent:GetWidth()*scale-f:GetWidth()),
+           math.max(0,UIParent:GetHeight()*scale-f:GetHeight())
+end
+
+local function place(f)
+    f:SetScale(math.min(1,UIParent:GetWidth()/800,UIParent:GetHeight()/540))
+    f:ClearAllPoints()
+    local pos=TartaroDB and TartaroDB.levelBannerPosition
+    if type(pos)=="table" and type(pos.x)=="number" and type(pos.y)=="number" then
+        local w,h=travel(f)
+        f:SetPoint("BOTTOMLEFT",UIParent,"BOTTOMLEFT",pos.x*w,pos.y*h)
+    else
+        f:SetPoint("TOP",UIParent,"TOP",0,-45)
+    end
+end
+
 local function createBanner()
     local f = CreateFrame("Frame", nil, UIParent)
     f:SetSize(768,327.6)
-    f:SetScale(math.min(1,UIParent:GetWidth()/800,UIParent:GetHeight()/540))
-    f:SetPoint("TOP",0,-45)
+    f:SetClampedToScreen(true)
+    place(f)
     f:SetFrameStrata("DIALOG")
     f:EnableMouse(false)
     -- Layout coordinates refer to the original 1920 x 819 artwork.
@@ -64,10 +82,8 @@ local function createBanner()
     return f
 end
 
-local function showNext()
-    if banner and banner:IsShown() or #queue == 0 then return end
-    banner = banner or createBanner()
-    local entry = table.remove(queue, 1)
+local function display(f,entry)
+    place(f)
     local function fit(t,value,size,width)
         local font=GameFontNormalLarge:GetFont()
         t:SetFont(font,size,"OUTLINE")
@@ -75,10 +91,17 @@ local function showNext()
         local w=t:GetStringWidth()
         if w>width then t:SetFont(font,size*width/w,"OUTLINE") end
     end
-    fit(banner.character,entry.name:match("^[^-]+") or entry.name,55,398)
+    fit(f.character,entry.name:match("^[^-]+") or entry.name,55,398)
     local class=(classes[entry.class] or "Héroe"):upper():gsub("í","Í"):gsub("á","Á"):gsub("é","É")
-    fit(banner.class,class.." · NIVEL "..entry.level,19,224)
-    banner:progress(1)
+    fit(f.class,class.." · NIVEL "..entry.level,19,224)
+    f:progress(1)
+end
+
+local function showNext()
+    if (editor and editor:IsShown()) or (banner and banner:IsShown()) or #queue == 0 then return end
+    banner = banner or createBanner()
+    local entry = table.remove(queue, 1)
+    display(banner,entry)
     banner.elapsed = 0
     banner:SetAlpha(1)
     banner:Show()
@@ -112,6 +135,49 @@ local function preview(level)
 end
 
 A.testLevel60 = function() preview(60) end
+
+function A.resetLevelPosition()
+    TartaroDB.levelBannerPosition=nil
+    if editor then place(editor) end
+    if banner then place(banner) end
+end
+
+function A.moveLevelBanner(button)
+    if not editor then
+        editor=createBanner()
+        editor:SetFrameStrata("FULLSCREEN_DIALOG")
+        editor:SetMovable(true)
+        editor:EnableMouse(true)
+        editor:RegisterForDrag("LeftButton")
+        editor:SetScript("OnDragStart",function(f) f:StartMoving() end)
+        editor:SetScript("OnDragStop",function(f)
+            f:StopMovingOrSizing()
+            local w,h=travel(f)
+            local function fraction(offset,span)
+                return math.min(1,math.max(0,offset/math.max(1,span)))
+            end
+            TartaroDB.levelBannerPosition={x=fraction(f:GetLeft(),w),y=fraction(f:GetBottom(),h)}
+            place(f)
+        end)
+        editor:SetScript("OnHide",function(f)
+            f:StopMovingOrSizing()
+            showNext()
+        end)
+        local function action(x,label,primary,fn)
+            local b=button(editor)
+            b:SetSize(145,29)
+            b:SetPoint("TOP",x,-93)
+            b:SetText(label)
+            b:SetStyle(false,primary)
+            b:SetScript("OnClick",fn)
+        end
+        action(-80,"Posición original",false,A.resetLevelPosition)
+        action(80,"Listo",true,function() editor:Hide() end)
+    end
+    local _,class=UnitClass("player")
+    display(editor,{name="Arrastrá el cartel",class=class,level=60})
+    editor:Show()
+end
 
 local function celebrate(member)
     if not A.db or not member or not milestones[member.level] then return end
