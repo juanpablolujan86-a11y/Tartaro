@@ -2,7 +2,7 @@
 ## AllowLoadGameType: camelot
 ## Title: Tártaro
 ## Notes: Mapa, avisos y calendario de hermandad
-## Version: 0.2.3
+## Version: 0.2.4
 ## SavedVariables: TartaroDB
 
 LoadTrace.lua
@@ -21,7 +21,10 @@ Orders.lua
 Donations.lua
 Cleanup.lua
 Audio.lua
+DeathAudio.lua
+Level60.lua
 Version.lua
 UIComponents.lua
 Calendar.lua
 UI.lua
+ChatCopy.lua

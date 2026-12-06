@@ -218,3 +218,14 @@ Los popups de mensaje del día y eventos no aparecen en combate ni dentro de maz
 El chat local imprime una línea por evento del día actual en cada carga o /reload, también si el evento se recibe después por sincronización. Cada ID se imprime una sola vez por día durante esa ejecución; no se publica en el chat de hermandad y no se imprime en combate, mazmorra, banda, BG o arena. Al salir se informa de los eventos del día que aún no se habían listado. Esta salida local no reinicia los registros persistentes de popups.
 
 Criterios pendientes: repetir /reload y reconectar sin duplicar popups; cambiar contenido y día; entrar/salir de combate con hideWindowsInCombat activado y desactivado; entrar/salir de mazmorra/banda/BG/arena dentro y fuera de la ventana; revisar dos o más tarjetas, scroll solo lateral, foco de la segunda y botones correspondientes a cada evento. No se ha validado en Forever mediante esta revisión estática.
+# Prueba de celebración de nivel 60 (0.2.4)
+
+Con la versión instalada y el cliente reiniciado, escribí `/tartaro60` en el chat. Muestra tu nombre y clase como ejemplo, aunque todavía no tengas nivel 60. Solo vos ves esta prueba; no se envía a la hermandad.
+
+En Tártaro → Opciones → Celebración de nivel 60 podés regular el volumen de 0 a 100 % en pasos de 20, o usar «Probar cartel y sonido». El volumen inicial es 60 %. Necesita SFX habilitado y respeta el volumen general y de efectos del juego. El cartel dura seis segundos y desaparece con un desvanecimiento final.
+
+Los avisos reales se muestran a los miembros conectados con la versión actualizada al observar una subida de nivel de la hermandad. No se anuncian retroactivamente personajes que ya eran nivel 60 al cargar el addon. Guardar las celebraciones evita repetirlas al recargar. Se usan nombre y clase de la lista de hermandad: no requiere estar cerca, en la misma layer ni cargar un retrato.
+
+La sintaxis y los recursos se verificaron fuera del cliente. Falta comprobar el aspecto, el sonido y una subida real con dos personajes dentro de Forever.
+
+Usá /copiarchat para seleccionar mensajes y copiarlos con Ctrl+C. En Opciones > Sonido de muerte PvP podés elegir el audio, probarlo o silenciarlo con volumen cero.
