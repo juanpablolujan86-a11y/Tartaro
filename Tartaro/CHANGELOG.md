@@ -1,16 +1,5 @@
 # Cambios
 
-## 0.2.4 — Celebración de nivel 60, chat y sonidos PvP
-
-- Copiar mensajes de la pestaña activa mediante el botón Copiar o /copiarchat.
-- Sonido al morir por un enemigo en PvP. Opciones permite elegir uno de tres audios o alternarlos al azar, probarlos y ajustar el volumen. La detección depende del registro de combate.
-- Cartel de la Horda con barra animada, con nombre, clase y felicitación de la Horda. Dura seis segundos, con desvanecimiento final.
-- Detección de subida a 60 por lista de hermandad y aviso del propio personaje; evita anuncios retroactivos y duplicados guardados por personaje.
-- Prueba local `/tartaro60` y botón en Opciones. La prueba no anuncia nada a la hermandad ni marca personajes como celebrados.
-- Volumen independiente del festejo: 0/20/40/60/80/100 %, predeterminado 60 %. Usa SFX y respeta el volumen del juego.
-- Sonido aportado por el usuario, limitado a seis segundos. Todos los destinatarios necesitan el addon actualizado.
-- Validación estática realizada. La prueba dentro de Forever queda pendiente.
-
 ## 0.2.3
 
 Permisos permite definir llamados diarios por personaje de cada rango. El cupo se renueva a medianoche del servidor. Cero conserva el uso sin límite diario.

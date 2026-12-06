@@ -1506,7 +1506,7 @@ end)
 
 local optionsPanel = CreateFrame("Frame", nil, win)
 optionsPanel:SetPoint("TOPLEFT", 18 + sidebarWidth, -(headerHeight + 20))
-optionsPanel:SetSize(550, 505)
+optionsPanel:SetSize(550, 385)
 optionsPanel:Hide()
 do
     local title = text(optionsPanel, "Llamado a las armas", "GameFontNormalLarge")
@@ -1676,46 +1676,6 @@ do
     end)
     optionsPanel.sync = syncOptions
     optionsPanel:SetScript("OnShow", syncOptions)
-
-    local levelTitle = text(optionsPanel, "Celebración de nivel 60", "GameFontNormalLarge")
-    levelTitle:SetPoint("TOPLEFT", 0, -390)
-    local levelValue = text(optionsPanel, "")
-    levelValue:SetPoint("TOPLEFT", 0, -420)
-    local levelSlider = CreateFrame("Slider", nil, optionsPanel)
-    levelSlider:SetPoint("TOPLEFT", 2, -448)
-    levelSlider:SetSize(294, 22)
-    levelSlider:SetOrientation("HORIZONTAL")
-    levelSlider:SetMinMaxValues(0, 100)
-    levelSlider:SetValueStep(20)
-    levelSlider:SetObeyStepOnDrag(true)
-    levelSlider:EnableMouse(true)
-    local levelTrack = levelSlider:CreateTexture(nil, "BACKGROUND")
-    levelTrack:SetPoint("LEFT"); levelTrack:SetPoint("RIGHT"); levelTrack:SetHeight(5)
-    levelTrack:SetColorTexture(0.49, 0.30, 0.21, 1)
-    local levelThumb = levelSlider:CreateTexture(nil, "OVERLAY")
-    levelThumb:SetSize(12, 20); levelThumb:SetColorTexture(1, 0.68, 0.43, 1)
-    levelSlider:SetThumbTexture(levelThumb)
-    levelSlider:SetScript("OnValueChanged", A.traceCallback("UI.level60.volume", function(_, volume)
-        TartaroDB.level60Volume = math.floor(volume / 20 + 0.5) * 20
-        local percent = A.level60Volume()
-        levelValue:SetText("Volumen del festejo · " .. (percent == 0 and "Silenciado" or percent .. "%"))
-    end))
-    local levelPreview = copperButton(optionsPanel)
-    levelPreview:SetPoint("LEFT", levelSlider, "RIGHT", 17, 0)
-    levelPreview:SetSize(170, 28)
-    levelPreview:SetText("Probar cartel y sonido")
-    levelPreview:SetScript("OnClick", A.traceCallback("UI.level60.preview", A.testLevel60))
-    local levelHelp = text(optionsPanel, "Prueba local: /tartaro60 · Dura 6 s. El sonido usa el canal SFX.")
-    levelHelp:SetPoint("TOPLEFT", 0, -480)
-    levelHelp:SetWidth(540)
-    optionsPanel.sync = function()
-        syncOptions()
-        local percent = A.level60Volume()
-        levelSlider:SetValue(percent)
-        levelValue:SetText("Volumen del festejo · " .. (percent == 0 and "Silenciado" or percent .. "%"))
-    end
-    A.deathOptions(optionsPanel,copperButton,text)
-    optionsPanel:SetScript("OnShow", optionsPanel.sync)
 end
 
 local settings; settings = A.traceCallback("UI.lua:1645:settings", function()
@@ -3550,7 +3510,7 @@ StaticPopupDialogs["TARTARO_RESET_OPTIONS"] = {
     OnAccept = A.traceCallback("UI.lua:3474:callback", function()
         if TartaroDB.shareLocation == false then A.setSharing(true) end
         A.setCallLauncherLocked(false)
-        for _, key in ipairs({"shareLocation", "callSound", "callSoundVolume", "callSoundChoice", "level60Volume", "deathVolume", "deathChoice", "hideWindowsInCombat", "centerWindowOnResize",
+        for _, key in ipairs({"shareLocation", "callSound", "callSoundVolume", "callSoundChoice", "hideWindowsInCombat", "centerWindowOnResize",
             "minimapAngle", "callLauncherPosition", "callLauncherSize", "callLauncherLocked", "noticePosition", "windowPosition"}) do
             TartaroDB[key] = nil
         end

@@ -684,7 +684,6 @@ local refreshRoster; refreshRoster = A.traceCallback("Core.lua:634:refreshRoster
     local previousStatus = A.guildStatus
     local members, ranks = A.members, A.ranks
     roster()
-    if A.checkLevel60 then A.checkLevel60(previous, members) end
     if A.guild ~= previous or A.guildStatus ~= previousStatus then
         sessionSeen = {}
         queue, queued, A.positions, A.calls = {}, {}, {}, {}

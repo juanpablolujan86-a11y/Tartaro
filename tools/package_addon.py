@@ -63,19 +63,12 @@ def validate_source(files):
             continue
         text = data.decode("utf-8-sig").replace("\\\\", "\\")
         for asset in re.findall(r"Interface\\AddOns\\Tartaro\\([A-Za-z][A-Za-z0-9_.-]*)", text):
-            if name == 'Tartaro/DeathAudio.lua' and asset == 'Death':
-                continue  # All numbered variants are checked below.
             matches = {"Tartaro/" + asset + suffix for suffix in ("", ".tga", ".mp3")
                        if "Tartaro/" + asset + suffix in files}
             require(matches, f"Missing resource referenced in {name}: {asset}")
             allowed.update(matches)
     # Sound paths are composed at runtime rather than literal resource paths.
-    for track in range(1, 4):
-        for volume in range(20, 101, 20):
-            sound = f"Tartaro/Death{track}_{volume}.mp3"
-            require(sound in files, f"Missing sound variant: {sound}")
-            allowed.add(sound)
-    for base in ("CallToArms", "CallNature", "Level60"):
+    for base in ("CallToArms", "CallNature"):
         for suffix in ("", "20", "40", "60", "80"):
             require(f"Tartaro/{base}{suffix}.mp3" in files, f"Missing sound variant: {base}{suffix}")
             allowed.add(f"Tartaro/{base}{suffix}.mp3")
