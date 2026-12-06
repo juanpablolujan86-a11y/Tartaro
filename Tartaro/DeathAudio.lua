@@ -34,6 +34,7 @@ function A.deathOptions(parent,button,text)
     toggle:SetPoint("TOPLEFT",313,-388)
     toggle:SetSize(170,28)
     toggle:SetText("Sonido de muerte")
+    toggle:SetStyle(false)
     local p=CreateFrame("Frame",nil,parent)
     p:SetAllPoints()
     p:SetFrameLevel(parent:GetFrameLevel()+30)
@@ -66,7 +67,7 @@ function A.deathOptions(parent,button,text)
     thumb:SetColorTexture(1,.68,.43,1)
     slider:SetThumbTexture(thumb)
     local function refresh()
-        for i,b in ipairs(buttons) do b:SetText((choice()==i and "[X]  " or "[  ]  ")..names[i]) end
+        for i,b in ipairs(buttons) do b:SetStyle(choice()==i) end
         value:SetText("Volumen: "..volume().."%")
     end
     local function add(x,y,w,s,fn)
@@ -74,6 +75,7 @@ function A.deathOptions(parent,button,text)
         b:SetSize(w,28)
         b:SetPoint("TOPLEFT",x,-y)
         b:SetText(s)
+        b:SetStyle(false)
         b:SetScript("OnClick",fn)
         return b
     end
@@ -85,7 +87,7 @@ function A.deathOptions(parent,button,text)
         if volume()==0 then stop() end
         refresh()
     end)
-    add(350,255,140,"Probar sonido",play)
+    add(350,255,140,"Probar sonido",play):SetStyle(false,true)
     line("0% silencia esta alerta. Usa el canal de efectos del juego.",300)
     add(20,380,190,"Volver a Opciones",function() p:Hide() end)
     p:SetScript("OnHide",stop)

@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.2.5
+
+- Los botones de celebración y muerte ahora usan el estilo cobre de Tártaro. El sonido elegido queda resaltado y los botones de prueba se muestran en naranja.
+- Se retiraron los comandos /tartaro40, /tartaro50 y /tartaro60. Podés probar el cartel desde Opciones.
+- Las celebraciones automáticas de nivel 40, 50 y 60 siguen activas.
+
 ## 0.2.4
 
 - Tártaro celebra los niveles 40, 50 y 60 con un cartel personalizado y sonido. Probá los carteles con /tartaro40, /tartaro50 y /tartaro60. La prueba es local y ya no muestra texto debajo del cartel.

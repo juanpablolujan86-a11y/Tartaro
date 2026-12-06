@@ -178,10 +178,3 @@ frame:SetScript("OnEvent", A.traceCallback("Level60.event", function(_, event, .
         end
     elseif event == "PLAYER_LOGOUT" then stopSound() end
 end))
-
-SLASH_TARTARO60TEST1 = "/tartaro60"
-SlashCmdList.TARTARO60TEST = A.testLevel60
-SLASH_TARTARO40TEST1 = "/tartaro40"
-SlashCmdList.TARTARO40TEST = function() preview(40) end
-SLASH_TARTARO50TEST1 = "/tartaro50"
-SlashCmdList.TARTARO50TEST = function() preview(50) end
