@@ -1,5 +1,14 @@
 # Estado de desarrollo de Tartaro
 
+## Enlaces de profesiones — corrección local, 05/12/2026
+
+- 06/12/2026: el usuario autoriza commit local y publicación de esta corrección en GitHub. Mantener fuera las propuestas PvE/PvP y presentación pendientes, sin PR, merge, release ni incremento de versión. Las menciones anteriores a «sin commit/push» describen la entrega para pruebas.
+- Autorizado corregir Mayús + clic e instalar para pruebas manuales. Rama `mejora-pve-pvp-social`, versión conservada 0.2.3. THGM Forever no participa en esta corrección.
+- `Professions.lua` devuelve el enlace del objeto como quinto resultado de la consulta existente. `UI.lua` comparte la inserción en chat entre lista de recetas, objeto y materiales; receta sin objeto usa enlace de hechizo si está disponible. Sin envío automático, cambios de permisos o protocolo; clic normal y acciones propias conservados.
+- Causa, alcance y pasos manuales: [corrección de enlaces](docs/CORRECCION-ENLACES-PROFESIONES.md). 19 Lua compilados sin ejecutar APIs; revisión directa del diff, consumidores y ciclo de filas. Ejecución en Forever pendiente del usuario.
+- Ajuste posterior autorizado: abrir automáticamente la entrada con el enlace si está cerrada; si está activa, insertar sin reemplazar su texto. No enviar automáticamente ni forzar canal. Sustituye el aviso anterior que exigía abrir el chat manualmente; nueva variante pendiente de prueba del usuario.
+- Instalación autorizada realizada en `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\Tartaro`: actualizados UI.lua, Professions.lua y CHANGELOG.md; 40 archivos coincidentes por SHA256, sin extras. XML, entradas TOC, recursos y diff comprobados. Sin commit, push, ZIP, publicación o interacción con el cliente. Pendiente prueba manual del usuario; no se declara validado el comportamiento dentro de Forever.
+
 ## Bloquear posición del llamado — implementación local, 26/11/2026
 
 - Publicación posterior autorizada: PR #16 comprobado abierto y sin integrar. Consolidar en un nuevo commit sobre ae9caa9 y publicar en su rama con descripción actualizada para QA del encargado; sin merge, auto-merge o nueva instalación. Los estados siguientes «sin commit/push» conservan el historial previo.

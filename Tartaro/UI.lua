@@ -2648,6 +2648,26 @@ local itemHover; itemHover = A.traceCallback("UI.lua:2605:itemHover", function(f
     end
 end)
 
+local shareProfessionItem; shareProfessionItem = A.traceCallback("UI.shareProfessionItem", function(self, mouseButton)
+    if mouseButton ~= "LeftButton" or not IsModifiedClick("CHATLINK") then return false end
+    local link
+    if self.item and self.item > 0 then
+        local _, _, _, _, itemLink = A.professionItem(self.item)
+        link = itemLink
+    elseif self.recipeSpell then
+        local getLink = C_Spell and C_Spell.GetSpellLink or GetSpellLink
+        if getLink then link = getLink(self.recipeSpell) end
+    end
+    if not link then
+        print("Tártaro: todavía no hay datos para enlazar este objeto o receta. Volvé a intentar.")
+    elseif ChatEdit_GetActiveWindow() then
+        ChatEdit_InsertLink(link)
+    else
+        ChatFrame_OpenChat(link)
+    end
+    return true
+end)
+
 local recipeRow; recipeRow = A.traceCallback("UI.lua:2615:recipeRow", function(index, result)
     local control = recipeRows[index]
     if not control then
@@ -2687,7 +2707,8 @@ local recipeRow; recipeRow = A.traceCallback("UI.lua:2615:recipeRow", function(i
     control.online:SetText(result.online > 0 and (result.online .. " en línea") or "Desconectados")
     if result.online > 0 then control.online:SetTextColor(0.46, 0.77, 0.53) else control.online:SetTextColor(0.72, 0.68, 0.65) end
     control.item = result.item
-    control:SetScript("OnClick", A.traceCallback("UI.lua:2654:callback", function()
+    control:SetScript("OnClick", A.traceCallback("UI.lua:2654:callback", function(self, mouseButton)
+        if shareProfessionItem(self, mouseButton) then return end
         selectedRecipe = result.spell
         scroll:SetVerticalScroll(0)
         A.refresh("recipeDetail")
@@ -2702,11 +2723,12 @@ local updatePage; updatePage = A.traceCallback("UI.lua:2662:updatePage", functio
     nextPage:SetEnabled(recipePage < pages and count > 0)
 end)
 
-local recipeDetail; recipeDetail = A.traceCallback("UI.lua:2669:recipeDetail", function(title, subtitle, texture, item, action, color, actionLabel)
+local recipeDetail; recipeDetail = A.traceCallback("UI.lua:2669:recipeDetail", function(title, subtitle, texture, item, action, color, actionLabel, spell)
     local frame = row()
     if not frame.detail then
-        local detail = CreateFrame("Frame", nil, frame)
+        local detail = CreateFrame("Button", nil, frame)
         detail:SetAllPoints()
+        detail:RegisterForClicks("LeftButtonUp")
         detail.background = detail:CreateTexture(nil, "BACKGROUND")
         detail.background:SetAllPoints()
         detail.background:SetColorTexture(1, 0.85, 0.68, 0.055)
@@ -2724,8 +2746,9 @@ local recipeDetail; recipeDetail = A.traceCallback("UI.lua:2669:recipeDetail", f
         detail.action:SetStyle(false)
         detail:SetScript("OnHide", A.traceCallback("UI.recipeDetail.release", function(self)
             self.action:SetScript("OnClick",nil)
-            self.item = nil
+            self.item, self.recipeSpell = nil, nil
         end))
+        detail:SetScript("OnClick", shareProfessionItem)
         detail:SetScript("OnEnter", A.traceCallback("UI.lua:2693:callback", function(self) itemHover(self, self.item) end))
         detail:SetScript("OnLeave", A.traceCallback("UI.lua:2694:callback", function() GameTooltip:Hide() end))
         frame.detail = components.Attach(frame,detail)
@@ -2745,14 +2768,15 @@ local recipeDetail; recipeDetail = A.traceCallback("UI.lua:2669:recipeDetail", f
     detail.action:SetText(actionLabel or "Susurrar")
     detail.action:SetScript("OnClick", action)
     detail.item = item
-    detail:EnableMouse(item ~= nil and item > 0)
+    detail.recipeSpell = spell
+    detail:EnableMouse(item ~= nil and item > 0 or spell ~= nil and spell > 0)
     frame:SetHeight(28)
     detail:Show()
     layout.y = layout.y + 31
 end)
 
 local renderRecipeDetails; renderRecipeDetails = A.traceCallback("UI.lua:2718:renderRecipeDetails", function(selected)
-    recipeDetail(selected.object or selected.name, "", selected.icon, selected.item, nil, accent)
+    recipeDetail(selected.object or selected.name, "", selected.icon, selected.item, nil, accent, nil, selected.spell)
     line(selected.profession)
     button("Lo necesito fabricar", A.traceCallback("UI.lua:2721:callback", function() A.openOrderForm(selected) end), true)
     line("Materiales · En bolsas / necesarios", accent)

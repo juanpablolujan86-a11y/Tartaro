@@ -1,5 +1,9 @@
 # Cambios
 
+## Corrección local sobre 0.2.3 — pendiente de publicar
+
+Mayús + clic izquierdo permite insertar enlaces en el chat desde la lista de recetas, su objeto y sus materiales. Si el chat está cerrado, abre la entrada con el enlace; si está abierto, inserta en el texto actual. No envía automáticamente. Se usan enlaces del cliente y se conserva el clic normal; los datos aún no disponibles se notifican. Pendiente prueba manual de la apertura automática en Forever.
+
 ## 0.2.3
 
 Permisos permite definir llamados diarios por personaje de cada rango. El cupo se renueva a medianoche del servidor. Cero conserva el uso sin límite diario.
