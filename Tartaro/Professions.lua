@@ -333,10 +333,10 @@ local itemRequests = {}
 A.professionItem = A.traceCallback("Professions.lua:333:A.professionItem", function(item)
     if item == 0 then return end
     local getInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
-    local name, quality, icon, binding
+    local name, quality, icon, binding, link
     if getInfo then
-        local ok, itemName, _, rarity, _, _, _, _, _, _, texture, _, _, _, bindType = A.debugPcall("Professions.lua:338:pcall", getInfo, item)
-        if ok then name, quality, icon, binding = plain(itemName), plain(rarity), plain(texture), plain(bindType) end
+        local ok, itemName, itemLink, rarity, _, _, _, _, _, _, texture, _, _, _, bindType = A.debugPcall("Professions.lua:338:pcall", getInfo, item)
+        if ok then name, quality, icon, binding, link = plain(itemName), plain(rarity), plain(texture), plain(bindType), plain(itemLink) end
     end
     if not name then
         local now = GetTime()
@@ -345,7 +345,7 @@ A.professionItem = A.traceCallback("Professions.lua:333:A.professionItem", funct
             try(C_Item and C_Item.RequestLoadItemDataByID, item)
         end
     end
-    return name, quality, icon, binding
+    return name, quality, icon, binding, link
 end)
 
 A.professionRecipeNames = A.traceCallback("Professions.lua:351:A.professionRecipeNames", function(spell, item)

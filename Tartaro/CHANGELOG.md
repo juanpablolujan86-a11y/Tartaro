@@ -1,5 +1,15 @@
 # Cambios
 
+## 0.2.6
+
+Se corrigió Mayús + clic izquierdo en Profesiones. La función anunciada anteriormente faltaba en la versión publicada.
+
+- Compartí enlaces desde la lista de recetas, el objeto fabricado y sus materiales.
+- Si el chat está abierto, el enlace se inserta en el mensaje. Si está cerrado, se abre con el enlace preparado. Presioná Enter para enviarlo.
+- Las recetas sin objeto pueden compartir el enlace del hechizo cuando el juego lo proporciona.
+
+Gracias a Walter Núñez por la implementación original.
+
 ## 0.2.5
 
 - Los botones de celebración y muerte ahora usan el estilo cobre de Tártaro. El sonido elegido queda resaltado y los botones de prueba se muestran en naranja.

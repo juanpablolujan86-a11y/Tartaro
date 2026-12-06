@@ -219,7 +219,7 @@ El chat local imprime una línea por evento del día actual en cada carga o /rel
 
 Criterios pendientes: repetir /reload y reconectar sin duplicar popups; cambiar contenido y día; entrar/salir de combate con hideWindowsInCombat activado y desactivado; entrar/salir de mazmorra/banda/BG/arena dentro y fuera de la ventana; revisar dos o más tarjetas, scroll solo lateral, foco de la segunda y botones correspondientes a cada evento. No se ha validado en Forever mediante esta revisión estática.
 
-## 0.2.5
+## 0.2.6
 
 - Tártaro celebra los niveles 40, 50 y 60 con un cartel personalizado y sonido. Podés probar el cartel desde Opciones.
 - En Profesiones, Mayús + clic izquierdo inserta enlaces de recetas, objetos y materiales en el chat. Gracias a Walter Núñez por esta mejora.
