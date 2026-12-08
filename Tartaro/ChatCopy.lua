@@ -94,7 +94,33 @@ local attached={}
 local function attach(chat)
     if not chat or attached[chat] or not chat.GetMessageInfo then return end
     local b=button(chat,"Copiar",58)
-    b:SetPoint("TOPRIGHT",0,24)
+    -- Leave the entire tab strip available, even when tabs overflow.
+    local function position()
+        local top=chat:GetTop()
+        if not top then return end
+        local name=chat:GetName()
+        local tab=name and _G[name.."Tab"]
+        local scale=chat:GetEffectiveScale()
+        local offset=35
+        if tab and tab:IsShown() and tab:GetTop() then
+            offset=math.max(3,tab:GetTop()*tab:GetEffectiveScale()/scale-top+3)
+        end
+        local room=UIParent:GetHeight()*UIParent:GetEffectiveScale()/scale-top
+        local above=room>=offset+b:GetHeight()
+        local y=above and offset or -2
+        if b.lastY==y then return end
+        b.lastY=y
+        b:ClearAllPoints()
+        b:SetPoint(above and "BOTTOMRIGHT" or "TOPRIGHT",chat,"TOPRIGHT",0,y)
+    end
+    b:SetPoint("BOTTOMRIGHT",chat,"TOPRIGHT",0,35)
+    b:SetScript("OnShow",position)
+    local elapsed=0
+    b:SetScript("OnUpdate",function(_,dt)
+        elapsed=elapsed+dt
+        if elapsed>=0.35 then elapsed=0; position() end
+    end)
+    position()
     b:SetScript("OnClick",function() open(chat) end)
     attached[chat]=b
 end
@@ -109,3 +135,4 @@ events:RegisterEvent("PLAYER_LOGIN")
 events:RegisterEvent("PLAYER_ENTERING_WORLD")
 events:SetScript("OnEvent",scan)
 if FCF_OpenTemporaryWindow then hooksecurefunc("FCF_OpenTemporaryWindow",scan) end
+if FCF_OpenNewWindow then hooksecurefunc("FCF_OpenNewWindow",scan) end

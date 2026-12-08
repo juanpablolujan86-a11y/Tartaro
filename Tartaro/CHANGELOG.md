@@ -1,5 +1,14 @@
 # Cambios
 
+## 0.2.9
+
+### Mejoras del botón Copiar
+
+- El botón Copiar se ubica encima de las pestañas del chat, alineado a la derecha, para dejar libre toda la fila de canales.
+- Su posición se ajusta al mover o cambiar el tamaño del chat.
+- Si falta espacio arriba, el botón se coloca dentro del chat.
+- Las nuevas ventanas de chat también incorporan el botón. El comando /copiarchat sigue disponible.
+
 ## 0.2.8
 
 - Corregido el problema que volvía a abrir un llamado a las armas ya visto al terminar cada combate.

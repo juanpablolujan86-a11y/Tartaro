@@ -219,6 +219,15 @@ El chat local imprime una línea por evento del día actual en cada carga o /rel
 
 Criterios pendientes: repetir /reload y reconectar sin duplicar popups; cambiar contenido y día; entrar/salir de combate con hideWindowsInCombat activado y desactivado; entrar/salir de mazmorra/banda/BG/arena dentro y fuera de la ventana; revisar dos o más tarjetas, scroll solo lateral, foco de la segunda y botones correspondientes a cada evento. No se ha validado en Forever mediante esta revisión estática.
 
+## 0.2.9
+
+### Mejoras del botón Copiar
+
+- El botón Copiar se ubica encima de las pestañas del chat, alineado a la derecha, para dejar libre toda la fila de canales.
+- Su posición se ajusta al mover o cambiar el tamaño del chat.
+- Si falta espacio arriba, el botón se coloca dentro del chat.
+- Las nuevas ventanas de chat también incorporan el botón. El comando /copiarchat sigue disponible.
+
 ## 0.2.8
 
 - Corregido el problema que volvía a abrir un llamado a las armas ya visto al terminar cada combate.
