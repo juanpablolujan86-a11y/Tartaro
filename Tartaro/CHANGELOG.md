@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.2.8
+
+- Corregido el problema que volvía a abrir un llamado a las armas ya visto al terminar cada combate.
+- Si está activada la opción de ocultar ventanas en combate, los llamados pendientes se muestran al salir, siempre que sigan vigentes. Cerrar el aviso conserva el marcador del mapa.
+- Durante el combate, el mapa usa marcadores alternativos para evitar bloqueos de interfaz. Al salir, recupera los marcadores habituales. El minimapa no cambia.
+
 ## 0.2.7
 
 ### Posición del cartel de subida de nivel

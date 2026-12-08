@@ -2362,6 +2362,7 @@ local requestGroup = copperButton(callPopup)
 requestGroup:SetSize(166, 27)
 requestGroup:SetPoint("BOTTOMRIGHT", -16, 13)
 local visibleCall
+callPopup.pendingCalls = {}
 
 local currentCall; currentCall = A.traceCallback("UI.lua:2283:currentCall", function()
     if not visibleCall or A.calls[visibleCall.author] ~= visibleCall or visibleCall.expires <= GetServerTime() then return end
@@ -2381,9 +2382,22 @@ local callMessage; callMessage = A.traceCallback("UI.lua:2296:callMessage", func
 end)
 
 A.showCall = A.traceCallback("UI.lua:2300:A.showCall", function(call)
-    if IsInInstance() then return end
+    if not call or IsInInstance() or A.calls[call.author] ~= call or call.expires <= GetServerTime() then return end
+    if combatWindowsBlocked() then
+        local pending = callPopup.pendingCalls
+        for i = #pending, 1, -1 do
+            if pending[i].author == call.author or pending[i].expires <= GetServerTime() then
+                table.remove(pending, i)
+            end
+        end
+        pending[#pending+1] = call
+        return
+    end
     visibleCall = call
-    if not currentCall() or combatWindowsBlocked() then return end
+    if not currentCall() then visibleCall=nil; return end
+    for i = #callPopup.pendingCalls, 1, -1 do
+        if callPopup.pendingCalls[i] == call then table.remove(callPopup.pendingCalls,i) end
+    end
     callBody:SetText(callMessage(call, "\n"))
     callPopup:SetHeight(math.max(144, callBody:GetStringHeight() + 91))
     updateRequestButton(call)
@@ -2392,11 +2406,25 @@ A.showCall = A.traceCallback("UI.lua:2300:A.showCall", function(call)
     callPopup:Raise()
 end)
 
+-- Only unseen calls wait for combat to end. Closing a displayed call
+-- never schedules it again, even while its map marker remains active.
+function callPopup:ShowPending()
+    if self:IsShown() or not A.db or IsInInstance() or combatWindowsBlocked() then return end
+    while #self.pendingCalls > 0 and not self:IsShown() do
+        A.showCall(table.remove(self.pendingCalls,1))
+    end
+end
+callPopup:HookScript("OnHide",function()
+    visibleCall=nil
+    C_Timer.After(0,function() callPopup:ShowPending() end)
+end)
+
 local callZone = CreateFrame("Frame")
 callZone:RegisterEvent("PLAYER_ENTERING_WORLD")
 callZone:RegisterEvent("ZONE_CHANGED_NEW_AREA")
 callZone:SetScript("OnEvent", A.traceCallback("UI.lua:2315:callback", function()
     if IsInInstance() then
+        callPopup.pendingCalls = {}
         visibleCall = nil
         callPopup:Hide()
         A.stopCallAlert()
@@ -3529,6 +3557,8 @@ end))
 launcher:SetScript("OnLeave", A.traceCallback("UI.lua:3407:callback", function() GameTooltip:Hide() end))
 
 A.resetGuildWindows = A.traceCallback("UI.lua:3409:A.resetGuildWindows", function()
+    callPopup.pendingCalls = {}
+    visibleCall = nil
     selectedEvent=nil
     win.mapCalls, win.nextRefreshAt, win.refreshView, win.viewCheckedAt, win.viewOffset = nil,nil,nil,nil,nil
     calendarPanel.pendingFocus, calendarPanel.focusY, calendarPanel.renderedEvent = nil, nil, nil
@@ -3570,8 +3600,7 @@ A.updateCombatWindows = A.traceCallback("UI.lua:3426:A.updateCombatWindows", fun
         end
     end
     A.showEventNotification()
-    local call = currentCall()
-    if call and not callPopup:IsShown() then A.showCall(call) end
+    callPopup:ShowPending()
     A.refresh()
 end)
 

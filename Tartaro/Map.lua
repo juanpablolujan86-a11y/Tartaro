@@ -308,8 +308,14 @@ end)
 
 local releaseNativePins; releaseNativePins = A.traceCallback("Map.lua:351:releaseNativePins", function(map)
     for id, pin in pairs(nativePins) do
-        if pin:GetMap() == map then map:RemovePin(pin) end
-        nativePins[id] = nil
+        if pin:GetMap() ~= map then
+            nativePins[id] = nil
+        elseif InCombatLockdown() then
+            pin:Hide()
+        else
+            map:RemovePin(pin)
+            nativePins[id] = nil
+        end
     end
 end)
 
@@ -364,7 +370,9 @@ A.drawPositions = A.traceCallback("Map.lua:388:A.drawPositions", function()
     local canvas, mapID = map:GetCanvas(), map:GetMapID()
     if not canvas or not mapID then return end
     local stitched = api and api.major == 1 and api.IsStitched and api.IsStitched() and api
-    local useNative = not stitched and map.AcquirePin and map.RemovePin and prepareNativeTemplate()
+    -- Native pin acquisition can configure protected mouse passthrough.
+    -- Use our canvas markers until the client lifts combat restrictions.
+    local useNative = not InCombatLockdown() and not stitched and map.AcquirePin and map.RemovePin and prepareNativeTemplate()
     if not useNative then releaseNativePins(map) end
     local level = canvas:GetFrameLevel() + 200
     local artTop = stitched and stitched.ArtTopLevel and stitched.ArtTopLevel()
@@ -417,7 +425,7 @@ A.drawPositions = A.traceCallback("Map.lua:388:A.drawPositions", function()
     end
     for index = used + 1, #pins do pins[index]:Hide() end
     for id, pin in pairs(nativePins) do
-        if not placed[id] then
+        if useNative and not placed[id] then
             if pin:GetMap() == map then map:RemovePin(pin) end
             nativePins[id] = nil
         end
@@ -425,6 +433,19 @@ A.drawPositions = A.traceCallback("Map.lua:388:A.drawPositions", function()
     local info = C_Map.GetMapInfo(mapID)
     local name = info and info.name
     A.worldMapStatus = ("%s · %d marcadores"):format(readable(name) and name or tostring(mapID), count)
+end)
+
+local combatMap = CreateFrame("Frame")
+combatMap:RegisterEvent("PLAYER_REGEN_DISABLED")
+combatMap:RegisterEvent("PLAYER_REGEN_ENABLED")
+combatMap:SetScript("OnEvent", function()
+    local map = WorldMapFrame
+    if not map then return end
+    if map:IsShown() then
+        A.drawPositions()
+    else
+        releaseNativePins(map)
+    end
 end)
 
 A.drawMinimapPositions = A.traceCallback("Map.lua:472:A.drawMinimapPositions", function()
