@@ -219,6 +219,16 @@ El chat local imprime una línea por evento del día actual en cada carga o /rel
 
 Criterios pendientes: repetir /reload y reconectar sin duplicar popups; cambiar contenido y día; entrar/salir de combate con hideWindowsInCombat activado y desactivado; entrar/salir de mazmorra/banda/BG/arena dentro y fuera de la ventana; revisar dos o más tarjetas, scroll solo lateral, foco de la segunda y botones correspondientes a cada evento. No se ha validado en Forever mediante esta revisión estática.
 
+## 0.2.10
+
+### Edición navideña
+
+- El demonio del menú principal y el botón del minimapa estrenan gorritos navideños.
+- Ramas de pino con luces y esferas rojas y doradas decoran la cabecera del menú.
+- Dos guirnaldas enmarcan el botón de Llamado a las armas y se ajustan a su tamaño y posición.
+
+Reiniciá el juego después de actualizar para cargar las nuevas texturas.
+
 ## 0.2.9
 
 ### Mejoras del botón Copiar

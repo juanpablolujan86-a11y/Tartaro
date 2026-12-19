@@ -100,6 +100,20 @@ local skullArt = win:CreateTexture(nil, "ARTWORK")
 skullArt:SetTexture(skull)
 skullArt:SetSize(142, 145)
 skullArt:SetPoint("TOP", win, "TOP", 0, 79)
+do
+    local festiveHat=win:CreateTexture(nil,"OVERLAY",nil,3)
+    festiveHat:SetTexture("Interface\\AddOns\\Tartaro\\WinterHat")
+    festiveHat:SetSize(67,67)
+    festiveHat:SetPoint("TOP",skullArt,"TOP",9,5)
+    for _,left in ipairs({true,false}) do
+        local branch=win:CreateTexture(nil,"OVERLAY",nil,1)
+        branch:SetTexture("Interface\\AddOns\\Tartaro\\WinterBough")
+        branch:SetPoint("TOPLEFT",win,left and "TOPLEFT" or "TOP",left and 8 or 73,14)
+        branch:SetPoint("TOPRIGHT",win,left and "TOP" or "TOPRIGHT",left and -73 or -38,14)
+        branch:SetHeight(70)
+        if not left then branch:SetTexCoord(1,0,0,1) end
+    end
+end
 win.CaptureResizeOrigin = A.traceCallback("UI.window.captureResizeOrigin", function(self, keep, moved)
     if not TartaroDB or TartaroDB.centerWindowOnResize ~= true or self.resizeDragging
         or (keep or self.stackPoint and not moved) and self.resizeOrigin then return end
@@ -2502,6 +2516,13 @@ do
     rim:SetBackdrop({edgeFile="Interface\\DialogFrame\\UI-DialogBox-Border", edgeSize=16})
     rim:SetBackdropBorderColor(0.85, 0.66, 0.34, 1)
     rim:EnableMouse(false)
+    for _,top in ipairs({true,false}) do
+        local trim=rim:CreateTexture(nil,"OVERLAY")
+        trim:SetTexture("Interface\\AddOns\\Tartaro\\WinterTrim")
+        trim:SetSize(260,16)
+        trim:SetPoint("CENTER",callLauncher,top and "TOP" or "BOTTOM",0,top and 2 or -2)
+        if not top then trim:SetTexCoord(1,0,1,0) end
+    end
 end
 callLauncher.ResetPosition = A.traceCallback("UI.lua:2395:callLauncher:ResetPosition", function(self)
     self:ClearAllPoints()
@@ -3546,6 +3567,12 @@ local rim = launcher:CreateTexture(nil, "OVERLAY")
 rim:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
 rim:SetSize(53, 53)
 rim:SetPoint("TOPLEFT")
+do
+    local hat=launcher:CreateTexture(nil,"OVERLAY",nil,6)
+    hat:SetTexture("Interface\\AddOns\\Tartaro\\WinterHat")
+    hat:SetSize(31,31)
+    hat:SetPoint("CENTER",launcher,"TOP",4,4)
+end
 launcher:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
 launcher:SetScript("OnEnter", A.traceCallback("UI.lua:3400:callback", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")

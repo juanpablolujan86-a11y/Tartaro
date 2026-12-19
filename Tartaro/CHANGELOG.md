@@ -1,5 +1,15 @@
 # Cambios
 
+## 0.2.10
+
+### Edición navideña
+
+- El demonio del menú principal y el botón del minimapa estrenan gorritos navideños.
+- Ramas de pino con luces y esferas rojas y doradas decoran la cabecera del menú.
+- Dos guirnaldas enmarcan el botón de Llamado a las armas y se ajustan a su tamaño y posición.
+
+Reiniciá el juego después de actualizar para cargar las nuevas texturas.
+
 ## 0.2.9
 
 ### Mejoras del botón Copiar
