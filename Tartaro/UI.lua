@@ -31,6 +31,7 @@ local surface; surface = A.traceCallback("UI.lua:12:surface", function(name, wid
     frame:Hide()
     return frame
 end)
+A.createSurface = surface
 
 local text; text = A.traceCallback("UI.lua:35:text", function(parent, value, font)
     local label = parent:CreateFontString(nil, "ARTWORK", font or "GameFontHighlight")
@@ -823,7 +824,7 @@ local showDaily; showDaily = A.traceCallback("UI.lua:784:showDaily", function()
     end
     if dailyState.body ~= value then
         dailyState.body = value
-        dailyBody:SetText(value)
+        A.setMessageText(daily, dailyBody, value)
         daily:SetHeight(math.max(110, dailyBody:GetStringHeight() + 66))
     end
     if history.daily ~= value then
@@ -905,7 +906,7 @@ local setPopupBody; setPopupBody = A.traceCallback("UI.setPopupBody", function(e
                 or "\nComenzó hace " .. minutes .. (minutes == 1 and " minuto." or " minutos.")
         end
     end
-    popupBody:SetText(event.title .. "\n" .. A.kinds[event.kind] .. " · "
+    A.setMessageText(eventPopup, popupBody, event.title .. "\n" .. A.kinds[event.kind] .. " · "
         .. date("%d/%m/%Y %H:%M", event.when) .. " (hora local)" .. timing)
 end)
 
@@ -1102,9 +1103,9 @@ local home; home = A.traceCallback("UI.lua:1079:home", function()
     layout.width = 318
     line("Próximo evento", accent)
     if nextEvent then
-        line(nextEvent.title)
+        components.Message(nextEvent.title)
         line(date("%d/%m/%Y · %H:%M", nextEvent.when) .. " (hora local)")
-        if nextEvent.detail ~= "" then line(nextEvent.detail) end
+        if nextEvent.detail ~= "" then components.Message(nextEvent.detail) end
         button("Ver evento", A.traceCallback("UI.lua:1094:callback", function()
             page, selectedEvent = "calendar", nextEvent.id
             scroll:SetVerticalScroll(0)
@@ -1117,7 +1118,7 @@ local home; home = A.traceCallback("UI.lua:1079:home", function()
     layout.x, layout.width, layout.y = 334, 236, 0
     line("Mensaje del día", accent)
     local message = dailyMessage()
-    line(message ~= "" and message or "Todavía no hay mensaje del día.")
+    components.Message(message ~= "" and message or "Todavía no hay mensaje del día.")
     button("Ver avisos", A.traceCallback("UI.lua:1107:callback", function()
         page = "notices"
         scroll:SetVerticalScroll(0)
@@ -1275,7 +1276,7 @@ calendarPanel.RenderEvent = A.traceCallback("UI.calendarEvent", function(current
         layout.x, layout.width, layout.y = cardLeft, cardWidth, layout.y + 24
     end)
     layout.x, layout.width, layout.y = cardLeft + 12, cardWidth - 24, cardTop + 12
-    line(current.title, accent, false, GameFontNormalLarge)
+    components.Message(current.title, accent, GameFontNormalLarge)
     line("Fecha: " .. date("%d/%m/%Y", current.when), nil, true)
     line("Hora local: " .. date("%H:%M", current.when), accent, true)
     line("Tipo: " .. A.kinds[current.kind], nil, true)
@@ -1283,7 +1284,7 @@ calendarPanel.RenderEvent = A.traceCallback("UI.calendarEvent", function(current
     if current.detail ~= "" then
         layout.y = layout.y + 8
         line("Descripción", accent, true)
-        line(current.detail)
+        components.Message(current.detail)
     end
     layout.y = layout.y + 8
     if current.when <= GetServerTime() then
@@ -1398,7 +1399,7 @@ local notices; notices = A.traceCallback("UI.lua:1383:notices", function()
     local allowed = A.can(A.me, "notice")
     line("Mensaje del día", accent)
     local value = dailyMessage()
-    line(value ~= "" and value or "Todavía no hay mensaje del día.")
+    components.Message(value ~= "" and value or "Todavía no hay mensaje del día.")
     if allowed then
         button("Editar mensaje del día", A.traceCallback("UI.lua:1389:callback", function() openEditor("daily") end))
         button("Publicar aviso", A.traceCallback("UI.lua:1390:callback", function() openEditor("notice") end))
@@ -1413,7 +1414,7 @@ local notices; notices = A.traceCallback("UI.lua:1383:notices", function()
         local top = layout.y
         layout.x, layout.width, layout.y = 9, maxWidth - 18, top + 9
         line(date("%d/%m %H:%M", notice.when) .. " · " .. notice.name, accent)
-        line(notice.text)
+        components.Message(notice.text)
         recordCard(index, 0, top, maxWidth, layout.y + 9 - top)
         layout.x, layout.width, layout.y = 0, maxWidth, layout.y + 19
     end
@@ -3088,14 +3089,14 @@ A.renderGroups = A.traceCallback("UI.lua:2906:A.renderGroups", function()
     if #active == 0 then line("No hay grupos buscando gente.") end
     recordGrid(active, A.traceCallback("UI.lua:2918:callback", function(group)
         local owner = A.members[group.owner]
-        line(group.activity .. " · " .. owner.name, accent)
+        components.Message(group.activity .. " · " .. owner.name, accent)
         local counts, total, members
         if group.slots then counts, total, members = A.groupAttendance(group) end
         local needs = A.groupRemainingNeeds(group,counts)
         if A.isDebugEnabled() then
             A.debugLog("observation", "group.needs", {owner=group.owner, needs=needs, activity=group.activity})
         end
-        line(group.location .. (needs ~= "" and " · Faltan " .. needs or ""))
+        components.Message(group.location .. (needs ~= "" and " · Faltan " .. needs or ""))
         if group.slots then
             local capacity = group.slots.roles[1] + group.slots.roles[2] + group.slots.roles[3]
             line(("Inscritos: %d/%d · Máximo de la BG: %d"):format(total, capacity, group.slots.maximum), accent)

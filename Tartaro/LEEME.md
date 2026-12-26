@@ -1,4 +1,4 @@
-# Tártaro 0.2.3 para WoW: Forever
+# Tártaro 0.2.11 para WoW: Forever
 
 ## Consolidación para revisión — 26/11/2026
 
@@ -218,6 +218,11 @@ Los popups de mensaje del día y eventos no aparecen en combate ni dentro de maz
 El chat local imprime una línea por evento del día actual en cada carga o /reload, también si el evento se recibe después por sincronización. Cada ID se imprime una sola vez por día durante esa ejecución; no se publica en el chat de hermandad y no se imprime en combate, mazmorra, banda, BG o arena. Al salir se informa de los eventos del día que aún no se habían listado. Esta salida local no reinicia los registros persistentes de popups.
 
 Criterios pendientes: repetir /reload y reconectar sin duplicar popups; cambiar contenido y día; entrar/salir de combate con hideWindowsInCombat activado y desactivado; entrar/salir de mazmorra/banda/BG/arena dentro y fuera de la ventana; revisar dos o más tarjetas, scroll solo lateral, foco de la segunda y botones correspondientes a cada evento. No se ha validado en Forever mediante esta revisión estática.
+
+## 0.2.11
+
+- En el mensaje del día, avisos, eventos y actividades, pulsá un enlace HTTP, HTTPS o www para abrir la ventana de copia. La dirección queda seleccionada para copiarla con Ctrl+C. **Seleccionar URL** vuelve a seleccionar la misma dirección.
+- General elimina las líneas vacías que desplazaban los mensajes visibles.
 
 ## 0.2.10
 

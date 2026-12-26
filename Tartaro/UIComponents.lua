@@ -20,6 +20,12 @@ Components.create = A.traceCallback("UIComponents.lua:6:Components.create", func
         end
         if frame.button then frame.button:SetScript("OnClick",nil) end
         if frame.check then frame.check:SetScript("OnClick",nil) end
+        if frame.messageLinks then
+            frame:SetHyperlinksEnabled(false)
+            frame:SetScript("OnHyperlinkClick",nil)
+            frame:EnableMouse(false)
+            frame.messageLinks=nil
+        end
     end)
     view.Row = A.traceCallback("UIComponents.lua:24:view.Row", function(kind)
         active = active+1
@@ -47,14 +53,23 @@ Components.create = A.traceCallback("UIComponents.lua:6:Components.create", func
         frame:Show()
         return frame
     end)
-    view.Line = A.traceCallback("UIComponents.lua:50:view.Line", function(value,color,compact,font)
+    view.Line = A.traceCallback("UIComponents.lua:50:view.Line", function(value,color,compact,font,linked)
         local frame=view.Row("label")
         frame.label:SetFontObject(font or GameFontHighlight)
-        frame.label:SetText(value); frame.label:SetTextColor(unpack(color or {0.96,0.9,0.82})); frame.label:Show()
+        if linked then
+            A.setMessageText(frame,frame.label,value)
+            if frame.messageLinks then frame:EnableMouse(true) end
+        else
+            frame.label:SetText(value)
+        end
+        frame.label:SetTextColor(unpack(color or {0.96,0.9,0.82})); frame.label:Show()
         local height=math.max(compact and 17 or 23,frame.label:GetStringHeight()+(compact and 4 or 10))
         frame:SetHeight(height); layout.y=layout.y+height
         return frame
     end)
+    function view.Message(value,color,font)
+        return view.Line(value,color,false,font,true)
+    end
     view.Button = A.traceCallback("UIComponents.lua:58:view.Button", function(label,callback,primary,width)
         local frame=view.Row("button")
         frame.button:SetSize(math.min(layout.width-8,width or 228),27)

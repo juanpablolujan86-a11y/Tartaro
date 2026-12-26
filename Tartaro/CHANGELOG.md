@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.2.11
+
+- Los enlaces HTTP, HTTPS y www del mensaje del día, avisos, eventos y actividades abren una ventana para copiar únicamente la dirección seleccionada.
+- General elimina las entradas de texto vacío que desplazaban los mensajes visibles. Se conservan los mensajes con contenido, los espacios y los valores protegidos.
+
 ## 0.2.10
 
 ### Edición navideña
