@@ -12,3 +12,9 @@
 - Publicar los cambios en GitHub cuando el usuario lo autorice. Distinguir commit/push de una release y de una publicación en CurseForge.
 - CurseForge está aplazado por decisión del usuario. No crear ni enviar el proyecto o sus archivos sin una nueva instrucción.
 - Licencia elegida: Todos los derechos reservados. No asignar licencias a recursos de terceros cuya procedencia no esté confirmada.
+
+## Antes de integrar o publicar cambios
+
+- Consultar las ramas remotas y la última release estable de GitHub. Comparar su etiqueta, commit y versión con origin/main, la rama de trabajo y Tartaro/Tartaro.toc. Si se prepara una publicación para CurseForge, comprobar también la última versión disponible allí y avisar si no se puede verificar.
+- Revisar el estado local y las diferencias con la base actualizada. Conservar los cambios de otros colaboradores y los cambios locales. Si hay novedades en las mismas funciones, integrarlas y volver a validar antes de publicar. No forzar la actualización de ramas ni sobrescribir versiones publicadas.
+- Antes del envío, volver a comprobar la base remota. Si se pidió solo un commit para revisión, subirlo en una rama aparte sin modificar main, crear una release ni publicar en CurseForge.
