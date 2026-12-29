@@ -1,4 +1,4 @@
-# Tártaro 0.2.12 para WoW: Forever
+# Tártaro 0.2.13 para WoW: Forever
 
 ## Consolidación para revisión — 26/11/2026
 
@@ -88,11 +88,11 @@ Estos cambios solo se verificaron localmente con APIs simuladas. Faltan presenta
 
 ## Cambios locales en revisión — Mapa, Permisos y Opciones
 
-Mapa organiza la información en Ubicación, Estado y Llamados. En los pedidos de grupo del llamado propio, pulsar otro solicitante permite invitarlo mediante el menú compartido. Se exige conexión confirmada y liderazgo si ya estás agrupado; convertir a banda conserva su condición de liderazgo. Antes de ejecutar se comprueba que el llamado siga siendo el propio y esté vigente, con permiso, solicitud, miembro y contexto actuales.
+En **Opciones → Ajustes de mapa** podés elegir si compartís tu ubicación con la hermandad y consultar el estado de las ubicaciones, los llamados y los pedidos de grupo. En los pedidos de grupo del llamado propio, pulsar otro solicitante permite invitarlo mediante el menú compartido. Se exige conexión confirmada y liderazgo si ya estás agrupado; convertir a banda conserva su condición de liderazgo. Antes de ejecutar se comprueba que el llamado siga siendo el propio y esté vigente, con permiso, solicitud, miembro y contexto actuales.
 
 Permisos muestra Crear eventos y explica que solo el creador, el líder y los sublíderes pueden editar un evento. No se cambian las reglas ni los permisos guardados.
 
-Opciones identifica el botón existente como Probar archivo: reproduce por SFX y no comprueba el modo completo de alerta. La explicación distingue la alerta que intenta usar Master y silenciar temporalmente otros canales; sin API de control de volumen usa SFX. No se cambia el audio ni se añade otra prueba. El volumen, selección de sonido y restablecimiento conservan su funcionamiento.
+En Opciones, **Probar sonido** reproduce el audio del llamado por SFX. La explicación distingue la alerta que intenta usar Master y silenciar temporalmente otros canales; sin API de control de volumen usa SFX. No se cambia el audio ni se añade otra prueba. El volumen, selección de sonido y restablecimiento conservan su funcionamiento.
 
 Pruebas locales con APIs simuladas aprobadas; siguen pendientes render, invitaciones y audio real en Forever. La rama no se ha instalado ni publicado.
 
@@ -170,8 +170,8 @@ La compilación Lua 5.1, el XML y las pruebas con APIs simuladas cubren el acces
 
 Podés arrastrar el botón de Tártaro con el botón izquierdo para cambiarlo de lugar alrededor del minimapa. La posición se guarda entre sesiones.
 
-1. Con dos miembros de la hermandad que tengan el addon, salgan a una misma zona al aire libre, fuera de grupo. Abran el mapa del mundo de WoW y muévanse unos segundos. Comprueben que el aro del color de clase se mueva y muestre el nombre al pasar el cursor. En **Mapa** pueden ver si el juego está aceptando los envíos de su posición y cuántas ubicaciones recientes recibieron.
-2. Formen grupo y comprueben que WoW muestre un solo marcador por personaje. Salgan del grupo. En `/tartaro` → **Mapa**, desactiven **Compartir mi ubicación con la hermandad** desde uno de los personajes. El otro debería dejar de verlo.
+1. Con dos miembros de la hermandad que tengan el addon, salgan a una misma zona al aire libre, fuera de grupo. Abran el mapa del mundo de WoW y muévanse unos segundos. Comprueben que el aro del color de clase se mueva y muestre el nombre al pasar el cursor. En **Opciones → Ajustes de mapa** pueden ver si el juego está aceptando los envíos de su posición y cuántas ubicaciones recientes recibieron.
+2. Formen grupo y comprueben que WoW muestre un solo marcador por personaje. Salgan del grupo. En `/tartaro` → **Opciones** → **Ajustes de mapa**, desactiven **Compartir mi ubicación con la hermandad** desde uno de los personajes. El otro debería dejar de verlo.
 3. Desde el líder y desde un personaje del rango inmediatamente inferior, abran **Permisos**. Ambos pueden administrar los permisos de Tártaro usando los nombres de los rangos de la hermandad. Para recibir cambios enviados por un sublíder, los miembros necesitan esta versión.
 4. En **Avisos**, publiquen un aviso y editen el mensaje del día. Al entrar o usar `/reload`, Tártaro espera unos segundos a que se sincronice y muestra un solo recuadro con el texto vigente. Si lo cierran, el mismo texto no vuelve a abrirse durante esa sesión ese día.
 5. En **Calendario**, abran **Nuevo evento**. El calendario debe ocultarse mientras se edita el formulario. **Crear y anunciar** guarda el evento y publica su título y hora en UTC en el chat de la hermandad, visible para los miembros conectados. Si WoW bloquea el envío, el mensaje queda preparado en el chat para enviarlo con Enter. El calendario muestra la hora local de cada jugador. Anoten al segundo personaje y comprueben que el organizador lo vea. Quiten la inscripción y revisen que su nombre desaparezca.
@@ -184,15 +184,15 @@ Podés arrastrar el botón de Tártaro con el botón izquierdo para cambiarlo de
 12. En **Nuevo evento** o **Editar evento**, ingresá la fecha y la hora local en sus campos separados.
 13. En **Buscar recetas**, buscá por objeto, receta o fabricante. Elegí una receta de la lista fija de la izquierda. La ficha de la derecha se puede desplazar y muestra los materiales y los fabricantes con sus botones de susurro. Probá también los filtros y las flechas de página. Si faltan materiales en el catálogo local, Tártaro los pide a los fabricantes conectados.
 14. Abrí **Honor** para consultar y ordenar por honor semanal o total. La semana cambia el miércoles a las 24:00 (jueves a las 00:00), hora del reino. El total conserva el honor que Tártaro ya registró y el semanal empieza a contar al instalar 0.1.38. Gastar honor no reduce ninguno de los dos puntajes. Los empates comparten puesto.
-15. En **Permisos**, el líder o un sublíder puede habilitar **Lanzar llamados a las armas** por rango. Al aire libre, pulsá **Llamado a las armas** debajo del minimapa para confirmar el punto de reunión. Un compañero conectado con Tártaro puede elegir **Ver en el mapa** o **Pedir grupo**. El pedido envía un susurro a quien hizo el llamado. Si WoW bloquea el envío, queda un borrador en el chat. El marcador dura cinco minutos.
+15. En **Permisos**, el líder o un sublíder puede habilitar **Lanzar llamados a las armas** por rango. Al aire libre, pulsá **Llamado a las armas** debajo del minimapa o escribí `/tartarollamado` para confirmar el punto de reunión. Un compañero conectado con Tártaro puede elegir **Ver en el mapa** o **Pedir grupo**. El pedido envía un susurro a quien hizo el llamado. Si WoW bloquea el envío, queda un borrador en el chat. El marcador dura cinco minutos.
 16. Creá un evento con un cupo de DPS y anoten dos personajes para ese rol. El segundo queda suplente. Al quitar la primera inscripción, el suplente debe pasar a confirmado. Dejá los tres campos de cupos vacíos si querés inscripción abierta.
 17. Seleccioná una receta y pulsá **Lo necesito fabricar**. Indicá la cantidad y si ya tenés materiales. En **Profesiones → Pedidos**, un miembro que tenga la receta cargada puede ofrecerse. El solicitante puede susurrarle, marcar el pedido como completado o cancelarlo. Los pedidos duran siete días. Si te llega una copia antes que el mensaje del solicitante, aparece como **Copia pendiente de confirmar** hasta que el addon reciba el pedido directamente de su autor. Al actualizar a 0.1.43 puede hacer falta volver a ofrecerse en pedidos anteriores, porque esas ofertas se guardaron sin poder confirmar el remitente.
 18. En **Buscar grupo**, publicá una actividad con lugar y roles. El chat de la hermandad recibe la actividad y los roles que faltan. Si WoW bloquea el envío, presioná Enter en el borrador. Desde otro personaje usá **Pedir grupo** y comprobá que llegue el susurro o se abra el borrador. El aviso dura 30 minutos o hasta que lo cierres.
-19. Después de un **Llamado a las armas**, abrí **Mapa** en Tártaro para ver quién pidió grupo. Cerrá el llamado y verificá con el otro miembro que desaparezcan su aviso y su marcador.
+19. Después de un **Llamado a las armas**, abrí **Opciones → Ajustes de mapa** en Tártaro para ver quién pidió grupo. Cerrá el llamado y verificá con el otro miembro que desaparezcan su aviso y su marcador.
 20. En **Opciones**, mové el control **Volumen del llamado** y pulsá **Probar sonido** para escuchar los tambores y el doble grito al nivel elegido. El ajuste se guarda entre sesiones. Llevá el control a cero para silenciar la alerta.
 21. Al confirmar un **Llamado a las armas**, Tártaro publica en el chat de la hermandad el mismo pedido de refuerzos, con zona y coordenadas. Si el juego bloquea el envío automático, el mensaje queda preparado para enviarlo con Enter.
 22. Arrastrá **Llamado a las armas** con el clic izquierdo para mover el botón. La posición se guarda entre sesiones. Un clic corto abre la confirmación del llamado.
-23. En **Opciones**, **Restablecer configuración** recupera las posiciones y preferencias personales. Los datos compartidos de la hermandad se conservan. Las ventanas están ocultas durante el combate por defecto y podés cambiarlo desde Opciones. Cuando coinciden, el mensaje del día queda arriba, el aviso de evento en el medio y la ventana principal abajo.
+23. En **Opciones**, **Restablecer opciones y posiciones** recupera las posiciones y preferencias personales y vuelve a compartir tu ubicación. Los datos compartidos de la hermandad se conservan. Las ventanas están ocultas durante el combate por defecto y podés cambiarlo desde Opciones. Cuando coinciden, el mensaje del día queda arriba, el aviso de evento en el medio y la ventana principal abajo.
 24. En **Lo necesito fabricar**, cambiá la cantidad y revisá el total de cada material. Si faltan datos de la receta, aparecen cuando la ficha los recibe.
 25. **Permisos → Publicar búsquedas de grupo** habilita esa acción por rango. Está activo por defecto y se ajusta por separado de avisos, eventos y llamados a las armas. La versión instalada figura en **Opciones**.
 26. Al recibir un llamado con sonido habilitado, Tártaro silencia temporalmente los efectos, la música, el ambiente y los diálogos de WoW. Al terminar el MP3 recupera el volumen anterior de cada categoría.
@@ -218,6 +218,12 @@ Los popups de mensaje del día y eventos no aparecen en combate ni dentro de maz
 El chat local imprime una línea por evento del día actual en cada carga o /reload, también si el evento se recibe después por sincronización. Cada ID se imprime una sola vez por día durante esa ejecución; no se publica en el chat de hermandad y no se imprime en combate, mazmorra, banda, BG o arena. Al salir se informa de los eventos del día que aún no se habían listado. Esta salida local no reinicia los registros persistentes de popups.
 
 Criterios pendientes: repetir /reload y reconectar sin duplicar popups; cambiar contenido y día; entrar/salir de combate con hideWindowsInCombat activado y desactivado; entrar/salir de mazmorra/banda/BG/arena dentro y fuera de la ventana; revisar dos o más tarjetas, scroll solo lateral, foco de la segunda y botones correspondientes a cada evento. No se ha validado en Forever mediante esta revisión estática.
+
+## 0.2.13
+
+- **Opciones** reúne los ajustes de mapa y sonido de muerte en una vista con desplazamiento vertical. Las casillas **Recibir alertas** controlan por separado los llamados recibidos, los festejos y el audio de muerte.
+- El cartel de nivel se puede ajustar del 25 % al 150 % en pasos de 5 %. **Reclutar** aparece debajo de Honor con el mensaje «En desarrollo».
+- **/tartarollamado** abre la confirmación de ubicación, rango y límite diario. El bloqueo de posición impide arrastrar el botón y permite abrir la confirmación.
 
 ## 0.2.12
 

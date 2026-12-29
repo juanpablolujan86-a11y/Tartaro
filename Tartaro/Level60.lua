@@ -26,8 +26,24 @@ local function travel(f)
            math.max(0,UIParent:GetHeight()*scale-f:GetHeight())
 end
 
+function A.levelBannerSize(value)
+    if value == nil then value = TartaroDB and TartaroDB.levelBannerSize end
+    if type(value) ~= "number" or value ~= value then return 100 end
+    return math.floor(math.max(25, math.min(150, value)) / 5 + 0.5) * 5
+end
+
 local function place(f)
-    f:SetScale(math.min(1,UIParent:GetWidth()/800,UIParent:GetHeight()/540))
+    local scale = math.min(A.levelBannerSize() / 100, UIParent:GetWidth() / 800, UIParent:GetHeight() / 540)
+    f:SetScale(scale)
+    if f.controls then
+        f.controls:ClearAllPoints()
+        f.controls:SetScale(1 / scale)
+        if scale < 0.7 then
+            f.controls:SetPoint("TOP", f, "BOTTOM", 0, -6)
+        else
+            f.controls:SetPoint("CENTER", f, "TOP", 0, -108 * scale)
+        end
+    end
     f:ClearAllPoints()
     local pos=TartaroDB and TartaroDB.levelBannerPosition
     if type(pos)=="table" and type(pos.x)=="number" and type(pos.y)=="number" then
@@ -36,6 +52,14 @@ local function place(f)
     else
         f:SetPoint("TOP",UIParent,"TOP",0,-45)
     end
+end
+
+function A.setLevelBannerSize(value)
+    local percent = A.levelBannerSize(value)
+    TartaroDB.levelBannerSize = percent
+    if editor then place(editor) end
+    if banner then place(banner) end
+    return percent
 end
 
 local function createBanner()
@@ -127,6 +151,16 @@ local function showNext()
     end)
 end
 
+function A.stopLevelCelebrations()
+    queue = {}
+    if editor and editor:IsShown() then editor:Hide() end
+    if banner and banner:IsShown() then
+        banner:Hide()
+        banner:SetScript("OnUpdate", nil)
+        stopSound()
+    end
+end
+
 local function preview(level)
     local _, class = UnitClass("player")
     if #queue >= 40 then return end
@@ -163,10 +197,13 @@ function A.moveLevelBanner(button)
             f:StopMovingOrSizing()
             showNext()
         end)
+        editor.controls = CreateFrame("Frame", nil, editor)
+        editor.controls:SetSize(310, 29)
+        editor.controls:SetClampedToScreen(true)
         local function action(x,label,primary,fn)
-            local b=button(editor)
+            local b=button(editor.controls)
             b:SetSize(145,29)
-            b:SetPoint("TOP",x,-93)
+            b:SetPoint("CENTER",x,0)
             b:SetText(label)
             b:SetStyle(false,primary)
             b:SetScript("OnClick",fn)
@@ -186,6 +223,7 @@ local function celebrate(member)
     local key = member.level == 60 and member.id or member.id .. ":" .. member.level
     if A.db.level60Seen[key] or #queue >= 40 then return end
     A.db.level60Seen[key] = GetServerTime()
+    if TartaroDB.levelCelebrationEnabled == false then return end
     queue[#queue + 1] = {name=member.name, class=member.class, level=member.level}
     showNext()
 end

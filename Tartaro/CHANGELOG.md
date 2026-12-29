@@ -1,5 +1,33 @@
 # Cambios
 
+## 0.2.13
+
+### Opciones y navegación
+
+- **Opciones** reúne Interfaz general, Llamado a las armas, Celebración de nivel, Sonido de muerte y Ajustes de mapa en una sola vista con desplazamiento vertical. Se ajustaron el ancho, la alineación de los controles, los márgenes y los cinco separadores horizontales.
+- **Reclutar** aparece debajo de Honor y muestra «En desarrollo».
+- **Restablecer opciones y posiciones** recupera los valores predeterminados y avisa que vuelve a compartir tu ubicación.
+
+### Alertas y celebración
+
+- **Recibir alertas** permite activar o desactivar por separado los llamados entrantes, las celebraciones de nivel y el sonido de muerte. Las tres opciones vienen activadas y se guardan entre sesiones.
+- Al desmarcar una casilla, los controles de esa sección se atenúan y quedan bloqueados. Se detienen las pruebas en curso y se conservan las preferencias. Desactivar las celebraciones también cierra el editor y vacía la cola de festejos.
+- El cartel de los niveles **40, 50 y 60** se puede ajustar del 25 % al 150 % en pasos de 5 %. El tamaño se guarda, se aplica a la vista previa y al festejo y se limita al espacio de la pantalla. Los controles de posición siguen legibles al reducirlo.
+- **Sonido de muerte** integra la selección de audio fijo o aleatorio, el volumen y la prueba en Opciones. La elección del audio aparece antes del botón de prueba.
+
+### Mapa y llamados
+
+- La antigua pestaña Mapa se integró en **Opciones → Ajustes de mapa**. Allí se controla el envío de ubicación y se consultan el estado, las ubicaciones recientes, los marcadores y los llamados. Se mantienen los pedidos de grupo, las invitaciones y el cierre del llamado propio. La lista indica cuándo está vacía.
+- Al desactivar las alertas de llamados, se silencian el sonido y la ventana de avisos entrantes. Los llamados quedan disponibles en Ajustes de mapa y se pueden lanzar llamados propios.
+- La prueba del sonido del llamado indica que usa SFX. La ayuda explica cómo se utiliza el volumen general durante una alerta.
+
+### Integración de codex/infernus-confirmacion
+
+- **/tartarollamado** y el botón de Llamado a las armas abren la misma ventana de confirmación. Muestra zona, coordenadas, rango y límite diario. Identifica la ubicación del cadáver cuando corresponde.
+- Al confirmar, se vuelven a comprobar las condiciones del llamado. Si cambia el mapa o el estado de espíritu, se solicita una nueva confirmación. Se muestran los errores de preparación y envío.
+- Se corrigió el arrastre del botón bloqueado para conservar la acción de clic.
+- Se documentó en AGENTS.md la comprobación de ramas, versiones y cambios locales antes de integrar o publicar.
+
 ## 0.2.12
 
 ### Buscar grupo

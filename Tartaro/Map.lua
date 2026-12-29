@@ -190,7 +190,8 @@ A.receiveCall = A.traceCallback("Map.lua:163:A.receiveCall", function(member, wh
     inCallParty(grouped, now, A.calls)
     if member.id == A.self then A.callRequests = {} end
     A.invalidateMap()
-    if member.id ~= A.self and not quiet and not IsInInstance() then
+    if member.id ~= A.self and not quiet and not IsInInstance()
+        and TartaroDB.callAlertsEnabled ~= false then
         A.showCall(call)
         A.playCallSound(true)
     end

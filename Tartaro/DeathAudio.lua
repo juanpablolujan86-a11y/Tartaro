@@ -26,49 +26,41 @@ end
 -- not need a separate sound or any access to the combat log.
 local deaths=CreateFrame("Frame")
 deaths:RegisterEvent("PLAYER_DEAD")
-deaths:SetScript("OnEvent",function() play() end)
+A.stopDeathSound = stop
+deaths:SetScript("OnEvent", function()
+    if TartaroDB and TartaroDB.deathSoundEnabled ~= false then play() end
+end)
 A.deathLogStatus="Todas las muertes"
 
-function A.deathOptions(parent,button,text)
-    local toggle=button(parent)
-    toggle:SetPoint("TOPLEFT",313,-388)
-    toggle:SetSize(170,28)
-    toggle:SetText("Sonido de muerte")
-    toggle:SetStyle(false)
-    local p=CreateFrame("Frame",nil,parent)
-    p:SetAllPoints()
-    p:SetFrameLevel(parent:GetFrameLevel()+30)
-    p:EnableMouse(true)
-    local bg=p:CreateTexture(nil,"BACKGROUND")
-    bg:SetAllPoints()
-    bg:SetColorTexture(.095,.067,.065,1)
+function A.deathOptions(parent, button, text, top, setControlsEnabled)
+    local p = CreateFrame("Frame", nil, parent)
+    p:SetPoint("TOPLEFT", 0, -top)
+    p:SetSize(570, 150)
     local function line(s,y)
         local t=text(p,s)
-        t:SetPoint("TOPLEFT",20,-y)
+        t:SetPoint("TOPLEFT",0,-y)
         return t
     end
-    line("Sonido para todas las muertes",24)
-    line("Elegí un audio fijo o dejá que Tártaro elija uno en cada muerte.",55)
     local buttons={}
-    local value=line("",229)
+    local value=line("",74)
     local slider=CreateFrame("Slider",nil,p)
-    slider:SetPoint("TOPLEFT",24,-258)
-    slider:SetSize(304,22)
+    slider:SetPoint("TOPLEFT",2,-100)
+    slider:SetSize(354,22)
     slider:SetOrientation("HORIZONTAL")
     slider:SetMinMaxValues(0,100)
     slider:SetValueStep(20)
     slider:SetObeyStepOnDrag(true)
     slider:EnableMouse(true)
     local track=slider:CreateTexture(nil,"BACKGROUND")
-    track:SetAllPoints()
-    track:SetColorTexture(.32,.18,.12,1)
+    track:SetPoint("LEFT"); track:SetPoint("RIGHT"); track:SetHeight(5)
+    track:SetColorTexture(.49,.30,.21,1)
     local thumb=slider:CreateTexture(nil,"OVERLAY")
-    thumb:SetSize(14,23)
+    thumb:SetSize(12,20)
     thumb:SetColorTexture(1,.68,.43,1)
     slider:SetThumbTexture(thumb)
     local function refresh()
         for i,b in ipairs(buttons) do b:SetStyle(choice()==i) end
-        value:SetText("Volumen: "..volume().."%")
+        value:SetText("Volumen de muerte · "..volume().."%")
     end
     local function add(x,y,w,s,fn)
         local b=button(p)
@@ -80,18 +72,26 @@ function A.deathOptions(parent,button,text)
         return b
     end
     for i,name in ipairs(names) do
-        buttons[i]=add(20,83+(i-1)*34,308,name,function() TartaroDB.deathChoice=i; stop(); refresh() end)
+        local column = (i - 1) % 2
+        local row = math.floor((i - 1) / 2)
+        buttons[i]=add(column * 292, row * 34, 278, name, function()
+            TartaroDB.deathChoice=i
+            stop()
+            refresh()
+        end)
     end
     slider:SetScript("OnValueChanged",function(_,v)
         TartaroDB.deathVolume=math.floor(v/20+.5)*20
         if volume()==0 then stop() end
         refresh()
     end)
-    add(350,255,140,"Probar sonido",play):SetStyle(false,true)
-    line("0% silencia esta alerta. Usa el canal de efectos del juego.",300)
-    add(20,380,190,"Volver a Opciones",function() p:Hide() end)
-    p:SetScript("OnHide",stop)
-    p:Hide()
-    parent:HookScript("OnHide",function() p:Hide() end)
-    toggle:SetScript("OnClick",function() p:Show(); slider:SetValue(volume()); refresh() end)
+    local preview=add(388,92,182,"Probar sonido",play)
+    preview:SetStyle(false,true)
+    line("0% silencia esta alerta. Usa el canal de efectos del juego.",135)
+    return function()
+        slider:SetValue(volume())
+        refresh()
+    end, function(enabled)
+        setControlsEnabled(enabled, slider, preview, unpack(buttons))
+    end
 end

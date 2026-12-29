@@ -1519,12 +1519,52 @@ A.playCallSound = A.traceCallback("UI.lua:1452:A.playCallSound", function(isAler
     return played, handle
 end)
 
-local optionsPanel = CreateFrame("Frame", nil, win)
-optionsPanel:SetPoint("TOPLEFT", 18 + sidebarWidth, -(headerHeight + 20))
-optionsPanel:SetSize(550, 505)
+local optionsPanel = CreateFrame("Frame", nil, content)
+optionsPanel:SetPoint("TOPLEFT", 0, -2)
+optionsPanel:SetSize(570, 746)
 optionsPanel:Hide()
 do
-    local title = text(optionsPanel, "Llamado a las armas", "GameFontNormalLarge")
+    for _, offset in ipairs({91, 284, 408, 609}) do
+        local rule = optionsPanel:CreateTexture(nil, "ARTWORK")
+        rule:SetPoint("TOPLEFT", 0, -offset)
+        rule:SetPoint("TOPRIGHT", 0, -offset)
+        rule:SetHeight(1)
+        rule:SetColorTexture(0.49, 0.30, 0.21, 1)
+    end
+    local resetRule = optionsPanel:CreateTexture(nil, "ARTWORK")
+    resetRule:SetPoint("BOTTOMLEFT", content, "BOTTOMLEFT", 0, 46)
+    resetRule:SetPoint("BOTTOMRIGHT", content, "BOTTOMRIGHT", 0, 46)
+    resetRule:SetHeight(1)
+    resetRule:SetColorTexture(0.49, 0.30, 0.21, 1)
+    local function setControlsEnabled(enabled, ...)
+        for i = 1, select("#", ...) do
+            local widget = select(i, ...)
+            if widget:IsObjectType("Slider") then
+                widget:EnableMouse(enabled)
+            else
+                widget:SetEnabled(enabled)
+            end
+            widget:SetAlpha(enabled and 1 or 0.4)
+        end
+    end
+    local function alertToggle(heading, key, stop, update)
+        local control = CreateFrame("CheckButton", nil, optionsPanel, "UICheckButtonTemplate")
+        control:SetPoint("LEFT", heading, "LEFT", 383, 0)
+        local label = text(control, "Recibir alertas")
+        label:SetPoint("LEFT", control, "RIGHT", 4, 0)
+        local function sync()
+            local enabled = TartaroDB[key] ~= false
+            control:SetChecked(enabled)
+            update(enabled)
+        end
+        control:SetScript("OnClick", function(self)
+            TartaroDB[key] = not not self:GetChecked()
+            if not TartaroDB[key] then stop() end
+            sync()
+        end)
+        return sync
+    end
+    local title = text(optionsPanel, "Interfaz general", "GameFontNormalLarge")
     title:SetPoint("TOPLEFT")
     local versionLabel = text(optionsPanel, "")
     versionLabel:SetPoint("TOPRIGHT")
@@ -1539,30 +1579,39 @@ do
         if type(value) ~= "number" or value ~= value then return 100 end
         return math.floor(math.max(50, math.min(150, value)) / 5 + 0.5) * 5
     end)
-    local sizeValue = text(optionsPanel, "Tamaño del botón · 100%")
-    sizeValue:SetPoint("TOPLEFT", 334, -34)
-    sizeValue:SetWidth(210)
-    local sizeSlider = CreateFrame("Slider", nil, optionsPanel)
-    sizeSlider:SetPoint("TOPLEFT", 336, -62)
-    sizeSlider:SetSize(200, 20)
-    sizeSlider:SetOrientation("HORIZONTAL")
-    sizeSlider:SetMinMaxValues(50, 150)
-    sizeSlider:SetValueStep(5)
-    sizeSlider:SetObeyStepOnDrag(true)
-    sizeSlider:EnableMouse(true)
-    local sizeTrack = sizeSlider:CreateTexture(nil, "BACKGROUND")
-    sizeTrack:SetPoint("LEFT"); sizeTrack:SetPoint("RIGHT"); sizeTrack:SetHeight(5)
-    sizeTrack:SetColorTexture(0.49, 0.30, 0.21, 1)
-    local sizeThumb = sizeSlider:CreateTexture(nil, "OVERLAY")
-    sizeThumb:SetSize(12, 20); sizeThumb:SetColorTexture(1, 0.68, 0.43, 1)
-    sizeSlider:SetThumbTexture(sizeThumb)
-    local sizeLimits = text(optionsPanel, "50% - 150%")
-    sizeLimits:SetPoint("TOPLEFT", 334, -86)
-    sizeLimits:SetWidth(210)
-    sizeSlider:SetScript("OnValueChanged", A.traceCallback("UI.callLauncherSize.changed", function(_, value)
-        local percent = A.setCallLauncherSize(value)
-        if percent then sizeValue:SetText("Tamaño del botón · " .. percent .. "%") end
-    end))
+    local callTitle = text(optionsPanel, "Llamado a las armas", "GameFontNormalLarge")
+    callTitle:SetPoint("TOPLEFT", 0, -101)
+    local function sizeControl(x, top, width, minimum, caption, onChange)
+        local label = text(optionsPanel, "")
+        label:SetPoint("TOPLEFT", x, -top)
+        label:SetWidth(width)
+        local control = CreateFrame("Slider", nil, optionsPanel)
+        control:SetPoint("TOPLEFT", x + 2, -top - 26)
+        control:SetSize(width - 4, 20)
+        control:SetOrientation("HORIZONTAL")
+        control:SetMinMaxValues(minimum, 150)
+        control:SetValueStep(5)
+        control:SetObeyStepOnDrag(true)
+        control:EnableMouse(true)
+        local track = control:CreateTexture(nil, "BACKGROUND")
+        track:SetPoint("LEFT"); track:SetPoint("RIGHT"); track:SetHeight(5)
+        track:SetColorTexture(0.49, 0.30, 0.21, 1)
+        local thumb = control:CreateTexture(nil, "OVERLAY")
+        thumb:SetSize(12, 20); thumb:SetColorTexture(1, 0.68, 0.43, 1)
+        control:SetThumbTexture(thumb)
+        local limits = text(optionsPanel, minimum .. "% - 150%")
+        limits:SetPoint("TOPLEFT", x, -top - 50)
+        local function show(percent)
+            if percent then label:SetText(caption .. " · " .. percent .. "%") end
+        end
+        control:SetScript("OnValueChanged", function(_, value) show(onChange(value)) end)
+        return function(percent)
+            control:SetValue(percent)
+            show(percent)
+        end, control
+    end
+    local syncCallSize, callSize = sizeControl(190, 171, 168, 50, "Tamaño del botón",
+        A.traceCallback("UI.callLauncherSize.changed", function(value) return A.setCallLauncherSize(value) end))
     local handle
     local stopPreview; stopPreview = A.traceCallback("UI.lua:1516:stopPreview", function()
         if handle and StopSound then StopSound(handle) end
@@ -1576,8 +1625,8 @@ do
     for index, sound in ipairs(callSounds) do
         local id = sound.id
         local control = copperButton(optionsPanel)
-        control:SetPoint("TOPLEFT", index == 1 and 0 or 198, -34)
-        control:SetSize(index == 1 and 188 or 114, 27)
+        control:SetPoint("TOPLEFT", index == 1 and 0 or 198, -129)
+        control:SetSize(index == 1 and 188 or 160, 27)
         control:SetText(sound.label)
         control:SetScript("OnClick", A.traceCallback("UI.lua:1531:callback", function()
             stopPreview()
@@ -1587,10 +1636,10 @@ do
         soundButtons[id] = control
     end
     local value = text(optionsPanel, "")
-    value:SetPoint("TOPLEFT", 0, -78)
+    value:SetPoint("TOPLEFT", 0, -171)
     local slider = CreateFrame("Slider", nil, optionsPanel)
-    slider:SetPoint("TOPLEFT", 2, -106)
-    slider:SetSize(294, 22)
+    slider:SetPoint("TOPLEFT", 2, -197)
+    slider:SetSize(168, 22)
     slider:SetOrientation("HORIZONTAL")
     slider:SetMinMaxValues(0, 100)
     slider:SetValueStep(20)
@@ -1606,23 +1655,22 @@ do
     thumb:SetColorTexture(1, 0.68, 0.43, 1)
     slider:SetThumbTexture(thumb)
     local preview = copperButton(optionsPanel)
-    preview:SetPoint("LEFT", slider, "RIGHT", 17, 0)
-    preview:SetSize(130, 28)
-    preview:SetText("Probar archivo")
+    preview:SetPoint("TOPLEFT", 388, -129)
+    preview:SetSize(182, 28)
+    preview:SetText("Probar sonido")
     preview:SetScript("OnClick", A.traceCallback("UI.lua:1561:callback", function()
         stopPreview()
         local played
         played, handle = A.playCallSound()
         if not played then print("Tártaro: WoW no pudo reproducir el sonido del llamado.") end
     end))
-    local previewHelp = text(optionsPanel, "Esta prueba usa efectos de sonido (SFX). No prueba el modo completo de alerta.")
-    previewHelp:SetPoint("TOPLEFT", 0, -138)
-    previewHelp:SetWidth(540)
-    local alertHelp = text(optionsPanel, "La alerta intenta usar el volumen general (Master) y silenciar temporalmente otros canales; sin control de volumen usa SFX.")
-    alertHelp:SetPoint("TOPLEFT", previewHelp, "BOTTOMLEFT", 0, -6)
-    alertHelp:SetWidth(540)
+    local previewHelp = text(optionsPanel, "Solo sonido (SFX)")
+    previewHelp:SetPoint("TOPLEFT", 0, -221)
+    local alertHelp = text(optionsPanel, "La alerta usa el volumen general (Master) y silencia otros canales temporalmente si el juego lo permite. En caso contrario usa SFX.")
+    alertHelp:SetPoint("TOPLEFT", 0, -246)
+    alertHelp:SetWidth(570)
     local combat = CreateFrame("CheckButton", nil, optionsPanel, "UICheckButtonTemplate")
-    combat:SetPoint("TOPLEFT", alertHelp, "BOTTOMLEFT", -4, -12)
+    combat:SetPoint("TOPLEFT", -4, -22)
     local combatLabel = text(combat, "Ocultar ventanas de Tártaro durante el combate")
     combatLabel:SetPoint("LEFT", combat, "RIGHT", 4, 0)
     combat:SetScript("OnClick", A.traceCallback("UI.lua:1577:callback", function(self)
@@ -1630,7 +1678,7 @@ do
         A.updateCombatWindows()
     end))
     local resize = CreateFrame("CheckButton", nil, optionsPanel, "UICheckButtonTemplate")
-    resize:SetPoint("TOPLEFT", combat, "BOTTOMLEFT", 0, -6)
+    resize:SetPoint("TOPLEFT", combat, "BOTTOMLEFT", 0, -2)
     local resizeLabel = text(resize, "Mantener centro horizontal y crecer hacia abajo")
     resizeLabel:SetPoint("LEFT", resize, "RIGHT", 4, 0)
     resize:SetScript("OnClick", A.traceCallback("UI.window.resizeOption", function(self)
@@ -1655,21 +1703,25 @@ do
         A.refresh()
     end))
     local lockPosition = CreateFrame("CheckButton", nil, optionsPanel, "UICheckButtonTemplate")
-    lockPosition:SetPoint("TOPLEFT", resize, "BOTTOMLEFT", 0, -6)
-    local lockLabel = text(lockPosition, "Bloquear posición del botón Llamado a las Armas")
+    lockPosition:SetPoint("TOPLEFT", 383, -166)
+    local lockLabel = text(lockPosition, "Bloquear posición del botón")
     lockLabel:SetPoint("LEFT", lockPosition, "RIGHT", 4, 0)
+    lockLabel:SetWidth(150)
     lockPosition:SetScript("OnClick", A.traceCallback("UI.callLauncher.lockOption", function(self)
         A.setCallLauncherLocked(self:GetChecked() and true or false)
     end))
     local reset = copperButton(optionsPanel)
-    reset:SetPoint("TOPLEFT", lockPosition, "BOTTOMLEFT", 4, -14)
-    reset:SetSize(220, 28)
-    reset:SetText("Restablecer configuración")
+    reset:SetPoint("BOTTOMLEFT", content, "BOTTOMLEFT", 0, 8)
+    reset:SetSize(243, 28)
+    reset:SetText("Restablecer opciones y posiciones")
     reset:SetStyle(false)
+    local resetHelp = text(optionsPanel, "Restablece sonidos, filtros y posiciones. Vuelve a compartir tu ubicación.")
+    resetHelp:SetPoint("LEFT", reset, "RIGHT", 12, 0)
+    resetHelp:SetWidth(315)
     reset:SetScript("OnClick", A.traceCallback("UI.lua:1618:callback", function() StaticPopup_Show("TARTARO_RESET_OPTIONS") end))
     local showVolume; showVolume = A.traceCallback("UI.lua:1619:showVolume", function(volume)
         value:SetText("Volumen del llamado · " .. (volume == 0 and "Silenciado" or volume .. "%"))
-        preview:SetEnabled(volume ~= 0)
+        setControlsEnabled(TartaroDB.callAlertsEnabled ~= false and volume ~= 0, preview)
         preview:SetStyle(false, volume ~= 0)
     end)
     slider:SetScript("OnValueChanged", A.traceCallback("UI.lua:1624:callback", function(_, volume)
@@ -1685,20 +1737,24 @@ do
         combat:SetChecked(TartaroDB.hideWindowsInCombat ~= false)
         resize:SetChecked(TartaroDB.centerWindowOnResize == true)
         lockPosition:SetChecked(TartaroDB.callLauncherLocked == true)
-        local percent = A.callLauncherSize()
-        sizeSlider:SetValue(percent)
-        sizeValue:SetText("Tamaño del botón · " .. percent .. "%")
+        syncCallSize(A.callLauncherSize())
     end)
-    optionsPanel.sync = syncOptions
-    optionsPanel:SetScript("OnShow", syncOptions)
+    local syncCallAlert = alertToggle(callTitle, "callAlertsEnabled", function()
+        stopPreview()
+        A.stopIncomingCalls()
+    end, function(enabled)
+        setControlsEnabled(enabled, slider, callSize, lockPosition)
+        for _, button in pairs(soundButtons) do setControlsEnabled(enabled, button) end
+        showVolume(callVolume())
+    end)
 
     local levelTitle = text(optionsPanel, "Celebración de nivel 40, 50 y 60", "GameFontNormalLarge")
-    levelTitle:SetPoint("TOPLEFT", 0, -390)
+    levelTitle:SetPoint("TOPLEFT", 0, -294)
     local levelValue = text(optionsPanel, "")
-    levelValue:SetPoint("TOPLEFT", 0, -420)
+    levelValue:SetPoint("TOPLEFT", 0, -324)
     local levelSlider = CreateFrame("Slider", nil, optionsPanel)
-    levelSlider:SetPoint("TOPLEFT", 2, -448)
-    levelSlider:SetSize(294, 22)
+    levelSlider:SetPoint("TOPLEFT", 2, -350)
+    levelSlider:SetSize(168, 22)
     levelSlider:SetOrientation("HORIZONTAL")
     levelSlider:SetMinMaxValues(0, 100)
     levelSlider:SetValueStep(20)
@@ -1715,38 +1771,63 @@ do
         local percent = A.level60Volume()
         levelValue:SetText("Volumen del festejo · " .. (percent == 0 and "Silenciado" or percent .. "%"))
     end))
+    local syncLevelSize, levelSize = sizeControl(190, 324, 168, 25, "Tamaño del cartel",
+        A.traceCallback("UI.levelBannerSize.changed", A.setLevelBannerSize))
     local levelPreview = copperButton(optionsPanel)
-    levelPreview:SetPoint("LEFT", levelSlider, "RIGHT", 17, 0)
-    levelPreview:SetSize(170, 28)
+    levelPreview:SetPoint("TOPLEFT", 388, -321)
+    levelPreview:SetSize(182, 28)
     levelPreview:SetText("Probar cartel y sonido")
     levelPreview:SetStyle(false, true)
     levelPreview:SetScript("OnClick", A.traceCallback("UI.level60.preview", A.testLevel60))
-    local levelHelp = text(optionsPanel, "Duración del cartel: 6 segundos.")
-    levelHelp:SetPoint("TOPLEFT", 0, -485)
-    levelHelp:SetWidth(295)
+    local levelHelp = text(optionsPanel, "Duración: 6 segundos")
+    levelHelp:SetPoint("TOPLEFT", 0, -374)
+    levelHelp:SetWidth(178)
     local moveLevel = copperButton(optionsPanel)
     moveLevel:SetPoint("TOP",levelPreview,"BOTTOM",0,-4)
-    moveLevel:SetSize(170,26)
+    moveLevel:SetSize(182,26)
     moveLevel:SetText("Mover cartel")
     moveLevel:SetStyle(false)
     moveLevel:SetScript("OnClick",function() A.moveLevelBanner(copperButton) end)
+    local syncLevelAlert = alertToggle(levelTitle, "levelCelebrationEnabled", A.stopLevelCelebrations, function(enabled)
+        setControlsEnabled(enabled, levelSlider, levelSize, levelPreview, moveLevel)
+    end)
+    local deathTitle = text(optionsPanel, "Sonido de muerte", "GameFontNormalLarge")
+    deathTitle:SetPoint("TOPLEFT", 0, -419)
+    local syncDeathOptions, setDeathEnabled = A.deathOptions(optionsPanel, copperButton, text, 449, setControlsEnabled)
+    local syncDeathAlert = alertToggle(deathTitle, "deathSoundEnabled", A.stopDeathSound, setDeathEnabled)
+    local mapTitle = text(optionsPanel, "Ajustes de mapa", "GameFontNormalLarge")
+    mapTitle:SetPoint("TOPLEFT", 0, -620)
+    local sharing = CreateFrame("CheckButton", nil, optionsPanel, "UICheckButtonTemplate")
+    sharing:SetPoint("TOPLEFT", -4, -642)
+    local sharingLabel = text(sharing, "Compartir mi ubicación con la hermandad")
+    sharingLabel:SetPoint("LEFT", sharing, "RIGHT", 4, 0)
+    local sharingHelp = text(optionsPanel, "Podés seguir viendo a tus compañeros con esta opción desactivada.")
+    sharingHelp:SetPoint("TOPLEFT", 0, -678)
+    sharingHelp:SetWidth(570)
+    local markers = text(optionsPanel, "En el mapa y el minimapa, el aro del color de clase identifica a los miembros de la hermandad fuera de tu grupo. Tu grupo o banda usa los marcadores del juego.")
+    markers:SetPoint("TOPLEFT", 0, -700)
+    markers:SetWidth(570)
+    sharing:SetScript("OnClick", function(self)
+        A.setSharing(not not self:GetChecked())
+        A.invalidate("options")
+    end)
     optionsPanel.sync = function()
         syncOptions()
+        syncCallAlert()
+        syncLevelAlert()
+        syncDeathAlert()
+        syncDeathOptions()
+        sharing:SetChecked(TartaroDB.shareLocation ~= false)
+        syncLevelSize(A.levelBannerSize())
         local percent = A.level60Volume()
         levelSlider:SetValue(percent)
         levelValue:SetText("Volumen del festejo · " .. (percent == 0 and "Silenciado" or percent .. "%"))
     end
-    A.deathOptions(optionsPanel,copperButton,text)
     optionsPanel:SetScript("OnShow", optionsPanel.sync)
 end
 
-local settings; settings = A.traceCallback("UI.lua:1645:settings", function()
-    line("Ajustes de mapa", accent)
-    line("Ubicación", accent)
-    line("Mapa y minimapa: aro de color de clase = hermandad fuera de tu grupo.")
-    line("Tu grupo o banda usa los marcadores del juego.")
-    check("Compartir mi ubicación con la hermandad", TartaroDB.shareLocation ~= false, A.setSharing)
-    line("Podés seguir viendo a tus compañeros con esta opción desactivada.")
+local function renderOptions()
+    layout.y = optionsPanel:GetHeight() + 2
     line("Estado", accent)
     win.mapStatus = A.locationStatus()
     line(win.mapStatus, accent)
@@ -1786,7 +1867,9 @@ local settings; settings = A.traceCallback("UI.lua:1645:settings", function()
             end
         end
     end
-end)
+    if win.mapCallCount == 0 then line("No hay llamados activos.") end
+    layout.y = layout.y + 58
+end
 
 local memberColumns = {10, 164, 207, 367, 470, 580, 690}
 local detectedFirst
@@ -2378,6 +2461,11 @@ requestGroup:SetSize(166, 27)
 requestGroup:SetPoint("BOTTOMRIGHT", -16, 13)
 local visibleCall
 callPopup.pendingCalls = {}
+function A.stopIncomingCalls()
+    callPopup.pendingCalls = {}
+    if visibleCall and visibleCall.author ~= A.self then callPopup:Hide() end
+    A.stopCallAlert()
+end
 
 local currentCall; currentCall = A.traceCallback("UI.lua:2283:currentCall", function()
     if not visibleCall or A.calls[visibleCall.author] ~= visibleCall or visibleCall.expires <= GetServerTime() then return end
@@ -3233,7 +3321,7 @@ end)
 win.CaptureRefreshDeadline = A.traceCallback("UI.view.captureDeadline", function(self, view, now)
     self.refreshView, self.nextRefreshAt, self.viewCheckedAt = view, nil, now
     self.viewOffset = self:LocalTimeOffset(now)
-    if view ~= "map" then self.mapCalls = nil end
+    if view ~= "options" then self.mapCalls = nil end
     if view == "orders" then
         for _, records in pairs({A.db.orders,A.db.orderPreviews,A.db.orderCopyClosed}) do
             for _, record in pairs(records) do
@@ -3274,10 +3362,10 @@ local tabs = {
     {"notices", "Avisos", notices},
     {"professions", "Profesiones", professions},
     {"honor", "Honor", honorRanking},
+    {"recruit", "Reclutar", function() line("En desarrollo") end},
     {"members", "Miembros", members, A.canManagePermissions},
-    {"map", "Mapa", settings},
     {"permissions", "Permisos", permissions, A.canManagePermissions},
-    {"options", "Opciones", A.traceCallback("UI.lua:3079:callback", function() end)},
+    {"options", "Opciones", renderOptions},
 }
 local renderers = {}
 for index, tab in ipairs(tabs) do
@@ -3388,7 +3476,7 @@ A.refresh = A.traceCallback("UI.lua:3135:A.refresh", function(detail)
         local windowWidth = sidebarWidth + (showSearch and 890 or showCalendar and 1050 or page == "members" and 740 or 620)
         local windowHeight = showCalendar and 704 or showSearch and 648 or 497
         windowHeight = math.max(windowHeight, win.navigationHeight)
-        if page == "options" then windowHeight = math.max(windowHeight, headerHeight + 20 + optionsPanel:GetHeight() + 18) end
+        if page == "options" then windowHeight = math.max(windowHeight, headerHeight + 20 + 505 + 18) end
         win:CaptureResizeOrigin()
         win:SetSize(windowWidth, windowHeight)
         win.normalScale = math.min(1, displayWidth / (windowWidth + 20), displayHeight / (windowHeight + 98))
@@ -3413,11 +3501,12 @@ A.refresh = A.traceCallback("UI.lua:3135:A.refresh", function(detail)
     end
     local renderStartedAt = GetServerTime()
     components.Begin(width,page == "honor" or page == "members" or page == "calendar")
-    if page ~= "options" then
-        if A.db then renderers[page](detail == "recipeDetail" and not layoutChanged)
-        else line("Entrá a una hermandad para usar Tártaro.") end
-    end
+    if A.db then renderers[page](detail == "recipeDetail" and not layoutChanged)
+    else line("Entrá a una hermandad para usar Tártaro.") end
     components.Finish()
+    if page == "options" then
+        scroll:SetVerticalScroll(math.min(scroll:GetVerticalScroll(), math.max(0, content:GetHeight() - scroll:GetHeight())))
+    end
     win:CaptureRefreshDeadline(view,renderStartedAt)
     if page == "calendar" and calendarPanel.pendingFocus then
         scroll:SetVerticalScroll(math.max(0, math.min(calendarPanel.focusY or 0, content:GetHeight() - scroll:GetHeight())))
@@ -3455,11 +3544,12 @@ A.invalidate = A.traceCallback("UI.lua:3238:A.invalidate", function(section)
         local visible = page == "professions" and professionView or page
         if dirty.recipeDetail then TartaroActivityForm.updateReagents() end
         local chrome = dirty.daily or dirty.events or dirty.permissions or dirty.roster or dirty.map
-        local changed = dirty.navigation or dirty[visible] or dirty.roster and visible ~= "options"
+        local changed = dirty.navigation or dirty[visible] or dirty.roster
+            or dirty.map and visible == "options"
             or dirty.events and (visible == "home" or visible == "calendar")
             or dirty.orders and visible == "home"
             or dirty.daily and (visible == "home" or visible == "notices")
-            or dirty.permissions and (visible == "calendar" or visible == "notices" or visible == "groups" or visible == "map")
+            or dirty.permissions and (visible == "calendar" or visible == "notices" or visible == "groups" or visible == "options")
         if win:IsShown() and changed then
             if chrome then A.refresh() else A.refresh("page") end
         elseif win:IsShown() and visible == "recipes" and (dirty.recipeDetail or dirty.recipeStatus) then
@@ -3506,7 +3596,7 @@ C_Timer.NewTicker(5, A.traceCallback("UI.lua:3287:callback", function()
         A.invalidate(visible)
     end
     win.viewCheckedAt = now
-    if page == "map" and win:MapStatusChanged() then A.invalidate("map") end
+    if page == "options" and win:MapStatusChanged() then A.invalidate("options") end
     if (page == "calendar" or page == "home") and win.nextEventAt and win.nextEventAt <= GetServerTime() then
         A.invalidate("events")
     end
@@ -3682,7 +3772,8 @@ StaticPopupDialogs["TARTARO_RESET_OPTIONS"] = {
     OnAccept = A.traceCallback("UI.lua:3474:callback", function()
         if TartaroDB.shareLocation == false then A.setSharing(true) end
         A.setCallLauncherLocked(false)
-        for _, key in ipairs({"shareLocation", "callSound", "callSoundVolume", "callSoundChoice", "level60Volume", "deathVolume", "deathChoice", "hideWindowsInCombat", "centerWindowOnResize",
+        for _, key in ipairs({"callAlertsEnabled", "levelCelebrationEnabled", "deathSoundEnabled",
+            "shareLocation", "callSound", "callSoundVolume", "callSoundChoice", "level60Volume", "levelBannerSize", "deathVolume", "deathChoice", "hideWindowsInCombat", "centerWindowOnResize",
             "minimapAngle", "callLauncherPosition", "callLauncherSize", "callLauncherLocked", "noticePosition", "windowPosition"}) do
             TartaroDB[key] = nil
         end
