@@ -2467,32 +2467,61 @@ C_Timer.NewTicker(1, A.traceCallback("UI.lua:2340:callback", function()
     if callPopup:IsShown() and not currentCall() then callPopup:Hide() end
 end))
 
-StaticPopupDialogs["TARTARO_CONFIRM_CALL"] = {
-    whileDead = true,
-    text = "¿Pedir refuerzos para PvP de mundo en %s?",
-    button1 = "Lanzar llamado",
-    button2 = "Cancelar",
-    timeout = 0,
-    hideOnEscape = true,
-    OnAccept = A.traceCallback("UI.lua:2351:callback", function(_, data)
-        if A.db ~= data.db then return end
-        local success, err = A.sendCall(data.position)
-        if not success then print("Tártaro: " .. err); return end
-        local call = A.calls[A.self]
+do
+    local panel=surface("TartaroConfirmCall",410,160,50)
+    panel:SetFrameStrata("FULLSCREEN_DIALOG")
+    panel:SetToplevel(true)
+    local heading=text(panel,"Pedir refuerzos", "GameFontNormalLarge")
+    heading:SetPoint("TOPLEFT",18,-16)
+    local body=text(panel,"")
+    body:SetPoint("TOPLEFT",18,-48)
+    body:SetWidth(372)
+    local launch=copperButton(panel)
+    launch:SetSize(176,28)
+    launch:SetPoint("BOTTOMLEFT",18,16)
+    launch:SetText("Lanzar llamado")
+    launch:SetStyle(false,true)
+    local cancel=copperButton(panel)
+    cancel:SetSize(176,28)
+    cancel:SetPoint("BOTTOMRIGHT",-18,16)
+    cancel:SetText("Cancelar")
+    cancel:SetStyle(false)
+    cancel:SetScript("OnClick",function() panel:Hide() end)
+    panel.closeButton:SetScript("OnClick",function() panel:Hide() end)
+    panel:SetScript("OnHide",function() panel.data=nil end)
+    table.insert(UISpecialFrames,"TartaroConfirmCall")
+    local function prepare()
+        if not A.db or not A.me then print("Tártaro: esperando datos de hermandad."); return end
+        local pos,reason=A.prepareCall()
+        if not pos then print("Tártaro: "..reason); return end
+        local limit=A.callLimit(A.me)
+        body:SetText((pos.corpse and "Cadáver: " or "")..A.callLocation(pos).."\n"..A.me.rankName.." · "..(limit==0 and "Sin límite diario" or limit.." por día"))
+        panel.data={db=A.db,position=pos}
+        panel:Show()
+        panel:Raise()
+    end
+    A.confirmCall=function()
+        local ok,err=pcall(prepare)
+        if not ok then print("Tártaro: error al preparar el llamado. "..tostring(err)) end
+    end
+    launch:SetScript("OnClick",function()
+        local data=panel.data
+        panel:Hide()
+        if not data or data.db~=A.db then print("Tártaro: cambió la hermandad. Volvé a intentar."); return end
+        local pos,reason=A.prepareCall()
+        if not pos then print("Tártaro: "..reason); return end
+        if pos.mapID~=data.position.mapID or pos.corpse~=data.position.corpse then A.confirmCall(); return end
+        local success,err=A.sendCall(data.position)
+        if not success then print("Tártaro: "..err); return end
+        local call=A.calls[A.self]
+        if not call then print("Tártaro: no se pudo confirmar el llamado local."); return end
         A.showCall(call)
-        announceGuild(callMessage(call, " "), "El llamado se publicó en Tártaro.")
+        announceGuild(callMessage(call," "),"El llamado se publicó en Tártaro.")
         A.refresh()
-    end),
-}
-
-A.confirmCall = A.traceCallback("UI.lua:2362:A.confirmCall", function()
-    local position, err = A.prepareCall()
-    if not position then print("Tártaro: " .. err); return end
-    local location = A.callLocation(position)
-    if position.corpse then location = "la ubicación de tu cadáver: " .. location end
-    StaticPopup_Show("TARTARO_CONFIRM_CALL", location, nil, {db = A.db, position = position})
-end)
-
+    end)
+    SLASH_TARTAROCALL1="/tartarollamado"
+    SlashCmdList.TARTAROCALL=A.confirmCall
+end
 local callLauncher = CreateFrame("Button", "TartaroCallLauncher", UIParent, "UIPanelButtonTemplate")
 callLauncher:SetFrameStrata("HIGH")
 callLauncher:SetSize(252, 42)
@@ -2594,8 +2623,8 @@ do
     end))
     callLauncher:SetScript("OnMouseDown", A.traceCallback("UI.lua:2462:callback", function() dragged = false end))
     callLauncher:SetScript("OnDragStart", A.traceCallback("UI.lua:2463:callback", function(self)
-        dragged = true
         if TartaroDB and TartaroDB.callLauncherLocked == true then return end
+        dragged = true
         moving = true
         self:StartMoving()
     end))
