@@ -1,5 +1,17 @@
 # Cambios
 
+## 0.2.12
+
+### Buscar grupo
+
+- Al publicar o volver a publicar una búsqueda, el anuncio de hermandad incluye el campo **Lugar**, la actividad o el enlace de misión y los roles pendientes. Si el anuncio supera los 250 bytes, Tártaro acorta el texto sin cortar el enlace.
+- El organizador recupera su búsqueda activa tras `/reload` en las cinco categorías. Se conservan los datos del formulario, los inscritos de BG y el vencimiento original de 30 minutos. La recuperación no repite el anuncio de hermandad.
+
+### Llamado a las armas
+
+- Tras liberar espíritu en mundo abierto, podés lanzar el llamado desde la posición de tu cadáver. Tártaro vuelve a comprobar la ubicación al confirmar.
+- El llamado requiere que Tártaro haya registrado la muerte en la sesión actual y que WoW devuelva coordenadas válidas. Se mantienen los permisos, los cupos diarios y la espera de 30 segundos.
+
 ## 0.2.11
 
 - Los enlaces HTTP, HTTPS y www del mensaje del día, avisos, eventos y actividades abren una ventana para copiar únicamente la dirección seleccionada.

@@ -27,6 +27,7 @@ A.purgeExpired = A.traceCallback("Cleanup.lua:5:A.purgeExpired", function()
     purge(db.deletedEvents, deletionExpiry)
     purge(db.sharedEventDeletes, deletionExpiry)
     purge(db.notices, A.traceCallback("Cleanup.lua:29:callback", function(record) return record.when and record.when + history end))
+    purge(db.ownGroups, function(group) return group.when + A.groupLifetime end)
     for id, signups in pairs(db.signups or {}) do
         if not db.events[id] then
             purge(signups, A.traceCallback("Cleanup.lua:32:callback", function(record) return record.rev and math.floor(record.rev / 100) + history end))

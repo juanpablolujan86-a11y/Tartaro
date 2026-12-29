@@ -1,6 +1,7 @@
 local _, A = ...
 if A.traceLoad then A.traceLoad("module.begin", "Activities.lua") end
 local groupLifetime = 30 * 60
+A.groupLifetime = groupLifetime
 A.eventRoleOrder = {"T", "H", "D"}
 A.eventRoles = {T = "Tanque", H = "Sanador", D = "DPS"}
 
@@ -40,6 +41,12 @@ end)
 
 A.resetActivities = A.traceCallback("Activities.lua:41:A.resetActivities", function()
     A.groups, A.closedCalls, A.callRequests = {}, {}, {}
+    local saved = A.db and A.db.ownGroups and A.db.ownGroups[A.self]
+    if type(saved) ~= "table" or saved.owner ~= A.self or saved.version ~= 1
+        or not integer(saved.when, GetServerTime() - groupLifetime + 1, GetServerTime() + 5)
+        or not A.can(A.me, "group") then return end
+    A.groups[A.self] = saved
+    A.replayActivities()
 end)
 
 A.receiveActivity = A.traceCallback("Activities.lua:45:A.receiveActivity", function(action, member, a, b, c, d, e, f, g)
@@ -106,7 +113,11 @@ A.publishGroup = A.traceCallback("Activities.lua:85:A.publishGroup", function(ac
     local extra = slots and (slots.maximum .. ":" .. table.concat(slots.roles, ":")) or ""
     if not A.send("GR", when, 1, activity, location, needs, extra, edit) then return nil, "Acortá los textos o volvé a intentar." end
     A.receiveActivity("GR", A.me, tostring(when), "1", activity, location, needs, extra, edit)
-    return A.groups[A.self]
+    local group = A.groups[A.self]
+    if not group or group.when ~= when or group.edit ~= edit then return nil, "No se pudo guardar la búsqueda." end
+    A.db.ownGroups = A.db.ownGroups or {}
+    A.db.ownGroups[A.self] = group
+    return group
 end)
 
 A.groupRemainingNeeds = A.traceCallback("Activities.lua:112:A.groupRemainingNeeds", function(group, counts)
@@ -135,6 +146,7 @@ A.closeGroup = A.traceCallback("Activities.lua:134:A.closeGroup", function(group
     if not A.db or A.groups[A.self] ~= group or group.version ~= 1 then return end
     if A.send("GR", group.when, 2, group.activity, group.location, group.needs) then
         A.receiveActivity("GR", A.me, tostring(group.when), "2", group.activity, group.location, group.needs)
+        if A.db.ownGroups then A.db.ownGroups[A.self] = nil end
     end
 end)
 

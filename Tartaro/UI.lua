@@ -567,18 +567,18 @@ end)
 
 local announceGroup; announceGroup = A.traceCallback("UI.lua:553:announceGroup", function(group, remaining)
     local needs = remaining or group.needs
-    if group.questLink then
-        local prefix, suffix = "[Tártaro] Busco grupo: ", ". Faltan: "
-        local budget = 250 - #prefix - #suffix - #group.questLink
-        announceGuild(prefix .. group.questLink .. suffix .. shortenChat(needs, budget),
-            "La búsqueda se publicó en Tártaro.")
-        return
+    local prefix = group.questLink and "[Tártaro] Busco grupo: " or "[Tártaro] Busco grupo para "
+    local activity = group.questLink or group.activity
+    local suffix = group.questLink and ". Faltan: " .. needs or ". Roles que faltan: " .. needs .. "."
+    local separator = " · "
+    local budget = 250 - #prefix - #suffix - #separator
+    if group.questLink and budget - #activity < 4 then
+        prefix = "[Tártaro] "
+        budget = 250 - #prefix - #suffix - #separator
+    elseif not group.questLink and #activity + #group.location > budget then
+        activity = shortenChat(activity, math.max(math.floor(budget / 2), budget - #group.location))
     end
-    local format = "[Tártaro] Busco grupo para %s. Roles que faltan: %s."
-    local message = format:format(group.activity, needs)
-    if #message > 250 then
-        message = format:format(shortenChat(group.activity, 100), shortenChat(needs, 100))
-    end
+    local message = prefix .. activity .. separator .. shortenChat(group.location, budget - #activity) .. suffix
     announceGuild(message, "La búsqueda se publicó en Tártaro.")
 end)
 

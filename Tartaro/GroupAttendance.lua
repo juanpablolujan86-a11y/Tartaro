@@ -11,6 +11,11 @@ local current; current = A.traceCallback("GroupAttendance.lua:7:current", functi
 end)
 
 local state; state = A.traceCallback("GroupAttendance.lua:13:state", function(group)
+    -- El organizador conserva los cupos y los números de serie tras una recarga.
+    if group.owner == A.self then
+        group.attendance = group.attendance or {members = {}, serial = 0}
+        return group.attendance
+    end
     local data = records[group.owner]
     if not data or data.when ~= group.when or data.db ~= A.db then
         data = {when = group.when, db = A.db, members = {}, serial = 0}
